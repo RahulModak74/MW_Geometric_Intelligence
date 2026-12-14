@@ -1,0 +1,246 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Developing Intuition</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.card p{font-size:9.3pt;margin:0 0 4pt}.tile .n{font-size:16pt}
+.card{border:1px solid var(--line);border-radius:10px;padding:6pt 11pt;margin:5pt 0;break-inside:avoid;background:#fff}
+.card h3{margin:0 0 3pt;color:var(--blue)}
+.card .q{font-weight:800;color:var(--amber);font-size:16pt;float:left;margin-right:8pt;line-height:1}
+.card .k{font-size:8.3pt;font-weight:800;letter-spacing:.08em;color:var(--mut)}
+.lesson{border-left:5px solid var(--amber);background:#fff;border-radius:8px;padding:7pt 12pt;margin:8pt 0;break-inside:avoid;box-shadow:0 0 0 1px var(--line) inset}
+.lesson h3{margin:0 0 4pt}
+.lesson .row{display:flex;gap:8pt;margin:2pt 0}.lesson .row b{min-width:22mm;color:var(--blued);font-size:8.8pt}
+.lesson .row span{font-size:9.3pt}
+.tree{margin:6pt 0;break-inside:avoid}
+.node{border-radius:8px;padding:6pt 10pt;font-size:9.2pt;margin:0 auto;text-align:center}
+.nq{background:var(--blue);color:#fff;font-weight:600;max-width:150mm}
+.arrow{text-align:center;color:var(--mut);font-size:9pt;margin:2pt 0}
+.branches{display:flex;gap:8pt}.branches>div{flex:1}
+.nl{background:var(--greenl);border:2px solid var(--green)}.ns{background:var(--bll);border:2px solid var(--blue)}.nk{background:var(--amberl);border:2px solid var(--amber)}.nx{background:#fbe5e3;border:2px solid #a3291c}
+.node b{display:block;font-size:10pt;margin-bottom:2pt}
+.check li{list-style:none;margin-left:-14pt}.check li:before{content:"☐  ";color:var(--blue);font-weight:800}
+.ladder{counter-reset:s}.step{display:flex;gap:10pt;margin:6pt 0;break-inside:avoid}
+.step .n{flex:0 0 9mm;height:9mm;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:12pt}
+.step .b{flex:1}.step .b h3{margin:1pt 0 2pt}
+</style></head><body>
+
+<section class="cover"><div class="logo"><img src="logo.png"></div>
+<div class="eyebrow">THE MODAK–WALAWALKAR (MW*) FRAMEWORK · A FIELD GUIDE</div>
+<h1>Developing<br>Intuition</h1>
+<div class="sub">How we decide whether MW* will win, how we choose the priors, and how we tune a model until it earns trust.</div>
+<div class="chip">THIN-MANIFOLD TEST · PRIOR TREE · TUNING LADDER · LESSONS</div>
+<div class="auth">Rahul Modak<br>Dr Rahul Walawalkar<span>Co-developers of the Modak–Walawalkar (MW*) framework · Bayesian Cybersecurity</span></div>
+<div class="disc"><b>A twenty-minute read before a two-week project.</b> The theory and the books tell you <i>what</i> MW* is and <i>what it has done</i>. This guide hands over the judgment: how to look at a new problem and know whether it is MW*'s next win, which laws to write as priors, and how to turn a first model into a trusted one.<br><br>Code and books: <b>github.com/RahulModak74/MW_Geometric_Intelligence</b> · Agents: start at <b>AGENT.md</b></div>
+<div class="foot">Bayesian Cybersecurity Pvt Ltd, Thane · December 2026 · *MW = Modak–Walawalkar framework</div><div class="circle"></div></section>
+
+<section>
+<h1 style="font-size:22pt;color:var(--blue)">The question before the training</h1>
+<p class="big">Every MW* project starts with the same question: is this problem one where knowing the law beats having more compute?</p>
+<p>A PDE solver treats every problem as an empty space to be filled point by point. MW* starts from a different idea: <b>physics squeezes the possible answers onto a thin surface</b>, a manifold, inside that huge space. Learn the surface once, with the laws of physics as Bayesian priors, and every later question is a short walk on it. On an ordinary CPU.</p>
+<p>The surface is the easy part to say. The skill is in three decisions that come before the code, and nobody wrote them down until now:</p>
+<div class="tiles">
+<div class="tile"><div class="n">1</div><div class="l"><b>Is the problem thin?</b> Will the answers really sit on a small surface? (Part 1)</div></div>
+<div class="tile"><div class="n">2</div><div class="l"><b>Which laws become priors?</b> And how hard should each one push? (Part 2)</div></div>
+<div class="tile"><div class="n">3</div><div class="l"><b>When is it trusted?</b> The tuning ladder from first run to a model you can bet on. (Part 3)</div></div>
+</div>
+<p>Then come seven lessons the manifold taught us the hard way (Part 4), and one page to pin above your desk (Part 5).</p>
+<div class="quote">Where the law is known, mathematics beats scale.</div>
+<p>Throughout, the main text tells the story. Anything technical lives in the grey <i>For developers</i> boxes, so you can skip them on a first read and come back with a keyboard.</p>
+<h2>Where the examples come from</h2>
+<p>Every example in this guide is from our own open work: the wind-turbine rotor in this repository, the rediscovery of general relativity from 1895 data, the quantum-gravity and Kerr spacetime manifolds, the 1000-qubit sparse quantum runs and the MW* Robotics student policies. Each one can be rerun from its repository.</p>
+<p class="mwnote">*MW = Modak–Walawalkar framework, after the two authors.</p>
+</section>
+
+<section class="pt"><div class="k">PART 1</div><h1>Is your problem thin?</h1><p>Five questions that tell you, before a single epoch, whether MW* will shine.</p></section>
+
+<section>
+<h1 style="font-size:20pt;color:var(--blue)">The thin-manifold test</h1>
+<p class="big">Think of a mountain road. The map is huge, but a car can only be on the road. If your problem has a road, MW* learns the road. If it is open desert, it has nothing to learn.</p>
+
+<div class="card"><span class="q">1</span><h3>Are there far fewer real degrees of freedom than numbers?</h3>
+<p>A wind-turbine rotor is described by many numbers (wind speed, pitch, rotor speed, power, thrust, torque), but only a few of them are really free; the rest follow. A Kerr black hole needs just two numbers, mass and spin, to fix its entire geometry. <b>That gap between "numbers you record" and "numbers that are free" is the whole opportunity.</b></p></div>
+
+<div class="card"><span class="q">2</span><h3>Do the laws carve out a shell, rather than fill a box?</h3>
+<p>The Betz law says no rotor can capture more than 59.3% of the wind's energy. That one sentence removes a large slice of the box. Einstein's equations remove almost every imaginable spacetime. <b>The more a law forbids, the thinner the surface and the bigger MW*'s edge.</b></p></div>
+
+<div class="card"><span class="q">3</span><h3>Can you write the laws down?</h3>
+<p>Conservation of energy, a bound, a symmetry, a scaling, a constitutive relation: if you can write it as a formula, it can become a prior. If nobody can write the law, you are in <b>Regime 2</b>: MW* proposes a <i>family</i> of candidate laws and lets experiments pick the survivor, as it did when it found Einstein's family from four numbers measured in 1895.</p></div>
+
+<div class="card"><span class="q">4</span><h3>Is the surface smooth where you will ask questions?</h3>
+<p>Smooth surfaces are learned from few samples. Shocks, phase boundaries and sudden switches fold the surface. MW* still works there, but you give the fold its own variable (which side of the boundary you are on), so each side stays smooth.</p></div>
+
+<div class="card"><span class="q">5</span><h3>Can an open-source solver walk the whole road?</h3>
+<p>The surface is learned from data made by an independent solver (OpenFOAM, FEniCSx, an exact geodesic integrator), never from the priors themselves. If the solver can cover the full range of designs you care about, MW* can learn it. Where the solver has not been, the map is blank.</p></div>
+
+<div class="good"><div class="t">THE VERDICT</div><p><b>Five yes answers: go.</b> Three or four: go, and add the missing piece (a variable for the fold, a wider solver sweep, a family instead of one law). The question that matters most is <b>3</b>: a problem with known laws is MW*'s home ground; a problem with no law to write is a Regime 2 discovery project, which is a different and exciting kind of week.</p></div>
+
+<div class="dev"><div class="t">FOR DEVELOPERS · MEASURING THINNESS IN AN AFTERNOON</div>
+<p>1. Generate a few thousand solver samples across the full design range. 2. Standardise every column. 3. Run PCA and an autoencoder sweep over latent sizes d = 1, 2, 4, 8, 16; plot held-out reconstruction error against d. A sharp elbow at small d (well below the column count) is the signature of a thin manifold; a smooth slide with no elbow means the state is genuinely high-dimensional. 4. Count the free inputs in your spec (design variables plus hidden law parameters): the elbow should sit near that number. A large gap means a hidden variable you have not named yet. 5. For Q2, sample uniformly in the box and score each sample against your written laws: the share that breaks a law is how much of the box the physics forbids.</p></div>
+</section>
+
+<section class="pt"><div class="k">PART 2</div><h1>Choosing the priors</h1><p>Every prior belongs to one of three kinds. Knowing which kind decides its weight, its test and its name.</p></section>
+
+<section>
+<h1 style="font-size:20pt;color:var(--blue)">Three kinds of prior</h1>
+<p class="big">A prior is a law written as a gentle force on the model: every decoded state that breaks the law pays a price. The art is knowing how loud each force should be.</p>
+<div class="two">
+<div class="card" style="border-top:4px solid var(--green)"><div class="k">KIND 1 · LAWS</div><h3>Must hold</h3><p>Conservation, hard bounds (Betz), boundary conditions, constitutive relations, Einstein's equations. Break one and the answer is <b>wrong</b>, not just rough.</p><p><span class="st st-g">HIGH WEIGHT</span> <span class="st st-g">TESTED ALONE</span></p></div>
+<div class="card" style="border-top:4px solid var(--blue)"><div class="k">KIND 2 · SHAPE</div><h3>Should hold</h3><p>Smoothness, symmetry, monotone trends, positivity. They help the model learn faster from fewer samples; a small break is tolerable.</p><p><span class="st st-b">MEDIUM WEIGHT</span> <span class="st st-b">SWEPT</span></p></div>
+<div class="card" style="border-top:4px solid var(--amber)"><div class="k">KIND 3 · KNOBS</div><h3>Chosen by us</h3><p>A fitted factor, a scaling from a paper, a heavy-tailed noise shape. Useful, honest, and always labelled as <b>our choice</b>, never as derived.</p><p><span class="st st-a">LABELLED</span> <span class="st st-a">REPORTED</span></p></div>
+</div>
+
+<h2>The naming rule</h2>
+<p>A prior named after an equation must enforce that equation, on the right variable. A term that only smooths an intensity map is a smoothness prior, even if it was inspired by Helmholtz. Get the name right and the next engineer knows exactly what the model guarantees. This one rule prevents the most expensive kind of mistake: a model that looks law-abiding on paper while it learned something else.</p>
+<p>A good example of an honest Kind-3 prior is our quantum-gravity work. Its noise prior is a Student-t with ν = 0.8, an unusual, heavy-tailed choice. We state it as <b>our modelling decision</b>, stand by it, and put a falsifiable prediction next to it so others can test it.</p>
+
+<h2>A prior in action: the Betz bound</h2>
+<p>The wind-turbine example in this repository trains the same rotor model twice, once with the Betz law switched off and once with it on (weight 200):</p>
+<div class="tiles">
+<div class="tile"><div class="n">0.36% → 0%</div><div class="l">samples that break the Betz bound</div></div>
+<div class="tile"><div class="n">44 s → 27 s</div><div class="l">training time on a CPU</div></div>
+<div class="tile"><div class="n">0.024 → 0.026</div><div class="l">held-out power error (MW), essentially unchanged</div></div>
+<div class="tile"><div class="n">~1 µs</div><div class="l">per answer, either way</div></div>
+</div>
+<p>Read that carefully, because it is the intuition in one table. <b>A Kind-1 prior does not mainly buy accuracy on data like the training data. It buys an answer that never breaks physics</b>, and it trains faster, because the model is no longer exploring states that cannot exist. Accuracy gains appear when you ask the model about states the data covered thinly, which is exactly where engineers ask their most valuable questions.</p>
+
+<div class="dev"><div class="t">FOR DEVELOPERS · HOW WE WRITE AND SET A PRIOR</div>
+<p>Write each law as a penalty on decoded states: <b>w · mean(relu(violation)²)</b> for bounds, <b>w · mean(residual²)</b> for equalities, residual scaled to the variable's own units so weights are comparable. Test each prior on its own before training (<b>prior_test</b>): feed it states known to obey and known to break the law, and confirm it scores zero on the first and positive on the second. Then sweep its weight on a log grid (0, 1, 10, 100, 1000) and plot held-out error and violation rate together. Choose the smallest weight at which violations reach the floor: above it you pay accuracy for nothing. Kind-2 priors usually settle 10–100× lower than Kind-1. Kind-3 knobs get no weight sweep to make the score look good; they get a source, a label and a sensitivity line in the report.</p></div>
+</section>
+
+<section>
+<h1 style="font-size:20pt;color:var(--blue)">The prior decision tree</h1>
+<p class="big">Hand any law in your PDE family to this tree. It tells you the kind, the weight and the test.</p>
+<div class="tree">
+<div class="node nq">Take one law from your problem. Would breaking it make the answer <b style="display:inline">wrong</b>, not just rough?</div>
+<div class="arrow">yes ↙ &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; ↘ no</div>
+<div class="branches">
+<div><div class="node nq" style="background:var(--green)">Can you write it exactly, on the variables the model decodes?</div>
+<div class="arrow">yes ↓ &nbsp; &nbsp; &nbsp; &nbsp; ↓ no</div>
+<div class="branches"><div class="node nl"><b>KIND 1 · LAW</b>High weight. Prior test alone. Violation rate reported every run.</div>
+<div class="node nx"><b>ADD A VARIABLE</b>Decode the quantity the law speaks about, then come back.</div></div></div>
+<div><div class="node nq" style="background:var(--blue)">Is it a shape (smooth, symmetric, monotone, positive)?</div>
+<div class="arrow">yes ↓ &nbsp; &nbsp; &nbsp; &nbsp; ↓ no</div>
+<div class="branches"><div class="node ns"><b>KIND 2 · SHAPE</b>Medium weight, swept. Named for what it does.</div>
+<div class="node nk"><b>KIND 3 · KNOB</b>Labelled as our choice, sourced, with a sensitivity line.</div></div></div>
+</div>
+<div class="arrow" style="margin-top:6pt">↓ then, for every prior</div>
+<div class="node nq">Does its name say exactly what it enforces? Does it pass its own test? Is the data it meets made by an independent solver?</div>
+</div>
+
+<h2>Three habits that make the tree work</h2>
+<ul>
+<li><b>Write the law on the variable you decode.</b> If the model decodes power but the law is about torque, decode torque too. A law can only push on what the model can see.</li>
+<li><b>Prefer fewer, stronger laws.</b> Two Kind-1 priors that really hold beat ten soft ones that pull in different directions.</li>
+<li><b>Leave room for the truth to be learned.</b> Give each law the parameters nature hides (a drag coefficient, an exponent, a spin) as learnable values with honest ranges. The model then <i>recovers</i> them, and that recovery is the first proof it works.</li>
+</ul>
+</section>
+
+<section class="pt"><div class="k">PART 3</div><h1>The tuning ladder</h1><p>Six rungs from a first run to a model you can put your name on.</p></section>
+
+<section>
+<h1 style="font-size:20pt;color:var(--blue)">How we fine-tune</h1>
+<p class="big">Tuning in MW* is not about squeezing the last decimal. It is about earning the right to trust the surface.</p>
+<div class="ladder">
+<div class="step"><div class="n">1</div><div class="b"><h3>Data from an independent solver</h3><p>Pick the best open-source solver for the physics and let it generate the training data. Never generate it from the priors: a surface learned from its own equations just recites them back. Our first general-relativity rediscovery did exactly that, and the fix (real 1895 measurements and an exact geodesic solver) is what turned it into a result.</p></div></div>
+<div class="step"><div class="n">2</div><div class="b"><h3>Counterfactual families</h3><p>Generate designs in twins: identical except for one lever, with the hidden truth recorded. The model then learns how each lever moves the answer, not only where the answers happen to sit.</p></div></div>
+<div class="step"><div class="n">3</div><div class="b"><h3>Weight sweep, prior on vs off</h3><p>Train with and without the priors, then sweep their weights. Both models are reported, every time. The gap between them is MW*'s contribution, measured rather than claimed.</p></div></div>
+<div class="step"><div class="n">4</div><div class="b"><h3>Balance trust in data against trust in law</h3><p>Every Bayesian model has a dial: how closely to follow each data point versus how strongly to follow the prior. Set the data's noise too tight and the model ignores the priors and its uncertainty collapses to nothing. Set it honestly, at the solver's real scatter, and the prior gets a voice and the ranges come back to life.</p></div></div>
+<div class="step"><div class="n">5</div><div class="b"><h3>Controls that could prove you wrong</h3><p>Shuffle the rows and retrain: if the "law" survives, the data put it there, not the prior. Feed a deliberately wrong law: the model should gain nothing. These two controls are what make the wins believable.</p></div></div>
+<div class="step"><div class="n">6</div><div class="b"><h3>Known-truth gates, written in advance</h3><p>Before training, write down what the model must recover and how closely. Hidden law parameters must come back within tolerance; held-out designs must match the solver. Seal the answer if you can: lock the hidden truth behind a published hash before the model makes its call, then open it in public. If a gate fails, the model is not trusted, and the bar stays where it is.</p></div></div>
+</div>
+<div class="note"><div class="t">THE ONE RULE ABOVE THE LADDER</div><p><b>Fix causes, never outputs.</b> When a model misses, the fix lives in the data, the prior, the variable or the trainer. A constant offset that pulls numbers toward a test is never a fix: it hides the cause and fails the first time reality differs from the test.</p></div>
+
+<div class="dev"><div class="t">FOR DEVELOPERS · THE KNOBS THAT MATTER, IN ORDER</div>
+<p>(a) Observation scales: set each column's likelihood scale from the solver's measured scatter, not 0.01 by habit; too-tight scales swamp every prior. (b) Latent prior: <b>Normal(0, I)</b>, independent of the encoder, so the KL term is real; scale it with β ≈ 1 and check the posterior σ is not stuck at the clamp. (c) Prior weights from the sweep in Part 2. (d) Latent size from the elbow in Part 1. (e) At least two seeds; report the spread, not the best one. (f) Gates: parameter recovery (learned vs solver truth) written to a client-readable JSON, plus held-out and out-of-range scores. Only after every gate passes may anyone query the surface for thousands of designs; re-run the best few on the real solver as evidence.</p></div>
+</section>
+
+<section class="pt"><div class="k">PART 4</div><h1>Seven lessons from the manifold</h1><p>Every one of these taught us something we now do on day one.</p></section>
+
+<section>
+<h1 style="font-size:20pt;color:var(--blue)">What the manifold taught us</h1>
+<p class="big">The fastest way to build intuition is to see where a surface surprised its builders, and how they answered.</p>
+
+<div class="lesson"><h3>1 · The echo</h3>
+<div class="row"><b>Where</b><span>Our first general-relativity rediscovery.</span></div>
+<div class="row"><b>What we saw</b><span>A beautiful fit to Einstein, too beautiful.</span></div>
+<div class="row"><b>Why</b><span>The training data had been generated from the same equations used as priors. The surface was echoing its own laws.</span></div>
+<div class="row"><b>Now</b><span>Data always comes from an independent solver or from measurements. The redo used four numbers from 1895 and found a whole family of Einstein-like laws, then 1919 and Cassini picked GR.</span></div></div>
+
+<div class="lesson"><h3>2 · The quiet prior</h3>
+<div class="row"><b>Where</b><span>Quantum-gravity manifold, Einstein prior with a wide tolerance.</span></div>
+<div class="row"><b>What we saw</b><span>Einstein's relation held to about 1%, and Hawking's T ∝ 1/M came out far cleaner with MW* priors (slope −0.93, R² 0.83) than without (−0.66, R² 0.42).</span></div>
+<div class="row"><b>Why</b><span>The shuffle control showed that much of the structure came from how the data rows were coupled; the loose Einstein prior was not strong enough to impose the relation alone.</span></div>
+<div class="row"><b>Now</b><span>Every project runs the shuffle control. It tells you exactly what the prior contributes, and that is the number worth quoting.</span></div></div>
+
+<div class="lesson"><h3>3 · Off the map</h3>
+<div class="row"><b>Where</b><span>Same manifold, black-hole masses beyond the training range.</span></div>
+<div class="row"><b>What we saw</b><span>Inside the range, the physics held. Past it, the Hawking relation faded.</span></div>
+<div class="row"><b>Why</b><span>A surface is learned where the solver walked. Priors steady it near the edge; they do not paint new territory.</span></div>
+<div class="row"><b>Now</b><span>Widen the solver sweep to cover every question you plan to ask, and report in-range and out-of-range scores separately.</span></div></div>
+
+<div class="lesson"><h3>4 · The helping hand</h3>
+<div class="row"><b>Where</b><span>Our first Kerr black-hole waveforms.</span></div>
+<div class="row"><b>What we saw</b><span>The match was good, with a large calibration factor in the pipeline.</span></div>
+<div class="row"><b>Why</b><span>The factor was doing the work a correct geometry should do.</span></div>
+<div class="row"><b>Now</b><span>Version 2 runs with calibration exactly 1.0, exact geodesics and the Kerr metric as the prior: inspiral match 0.9997–0.9999 against exact-Kerr geometry, and one spin-family manifold holds ISCO to within 0.12% across 39 spins. No helping hands.</span></div></div>
+
+<div class="lesson"><h3>5 · The wrong law</h3>
+<div class="row"><b>Where</b><span>A pre-registered benchmark of shift tasks with a deliberately misspecified-law control.</span></div>
+<div class="row"><b>What we saw</b><span>On the shift tasks, the MW*-verified learner won 20–29 of 36 against 1–3 for the plain learner. On the controls, both tied, 24 of 24.</span></div>
+<div class="row"><b>Why</b><span>MW*'s edge is information the data lacks, supplied by a correct law. Give it a wrong law and that edge is zero, which is exactly what should happen.</span></div>
+<div class="row"><b>Now</b><span>Question 3 of the thin-manifold test comes first. If the law is uncertain, run Regime 2 and let experiments choose it.</span></div></div>
+
+<div class="lesson"><h3>6 · The silent KL</h3>
+<div class="row"><b>Where</b><span>A Pyro VAE trainer of ours, generic code.</span></div>
+<div class="row"><b>What we saw</b><span>Sharp point answers, but the Bayesian ranges had shrunk to almost nothing.</span></div>
+<div class="row"><b>Why</b><span>The latent prior had been built from the encoder's own output, so the KL term was always zero; with very tight data scales, the variance collapsed to its floor.</span></div>
+<div class="row"><b>Now</b><span>Prior Normal(0, I), honest data scales, and a check of posterior σ and range coverage before any release. Ranges are the Bayesian promise; we test them like any other output.</span></div></div>
+
+<div class="lesson"><h3>7 · The variable that was not there</h3>
+<div class="row"><b>Where</b><span>Any problem where several decoded outputs share the same inputs.</span></div>
+<div class="row"><b>What we saw</b><span>A ranking across components that tracked the one input that varied (a sensor), not the property we cared about.</span></div>
+<div class="row"><b>Why</b><span>If the inputs that distinguish components are missing, the surface cannot tell them apart; it ranks by whatever does vary.</span></div>
+<div class="row"><b>Now</b><span>Before asking a model to rank, check that each ranked item has its own signal. If not, measure the property directly and let MW* do what it is good at: the physics around it.</span></div></div>
+</section>
+
+<section class="pt"><div class="k">PART 5</div><h1>The decision card</h1><p>One page. Twenty minutes. Then build.</p></section>
+
+<section>
+<h1 style="font-size:20pt;color:var(--blue)">Before you invest two weeks</h1>
+<div class="two">
+<div class="card"><div class="k">IS IT THIN? (PART 1)</div><ul class="check">
+<li>Far fewer free variables than recorded numbers</li>
+<li>Laws forbid most of the box</li>
+<li>Laws can be written down (else: Regime 2 family)</li>
+<li>Smooth where you will ask, or folds given a variable</li>
+<li>An open-source solver covers the whole design range</li></ul></div>
+<div class="card"><div class="k">THE PRIORS (PART 2)</div><ul class="check">
+<li>Each law sorted: Law, Shape or Knob</li>
+<li>Each prior named for what it enforces</li>
+<li>Each prior passes its own test alone</li>
+<li>Hidden law parameters are learnable, with ranges</li>
+<li>Knobs labelled as our choice, with a source</li></ul></div>
+</div>
+<div class="two">
+<div class="card"><div class="k">THE LADDER (PART 3)</div><ul class="check">
+<li>Data from an independent solver, never the priors</li>
+<li>Counterfactual twins with hidden truth</li>
+<li>Prior on vs off, weights swept</li>
+<li>Data scales set from real scatter</li>
+<li>Shuffle and wrong-law controls run</li>
+<li>Gates written before training; bar never moved</li></ul></div>
+<div class="card"><div class="k">THE LESSONS (PART 4)</div><ul class="check">
+<li>No echo: data not generated from the laws</li>
+<li>The prior's own contribution measured</li>
+<li>In-range and out-of-range scored apart</li>
+<li>No calibration factors doing geometry's job</li>
+<li>Ranges checked, not just point answers</li>
+<li>Every ranked item has its own signal</li></ul></div>
+</div>
+<div class="quote">Most boxes ticked: build it this week. The surface will tell you the rest.</div>
+<h2>Hand it to your agent</h2>
+<p>Every step in this guide is something an AI coding agent can run. Point it at <b>AGENT.md</b> in this repository, describe your device and its laws, and ask it to fill this card first. The agent reaches an acceptable model on its own; your judgment on the priors, the ranges and the gates is what makes it sharp, and this guide is that judgment, written down.</p>
+<div class="dev"><div class="t">FOR DEVELOPERS · THE SMALLEST COMPLETE RUN</div>
+<p><b>python3 WIND_TURBINE_EXAMPLE/turbine_mw.py</b> trains the rotor with the Betz prior off and on and prints held-out error and violation rate for both. Copy it, swap the solver call and the law, keep the two-model comparison. That comparison, plus a shuffle control and one known-truth gate, is the minimum evidence for any MW* claim.</p></div>
+<p class="mwnote">*MW = Modak–Walawalkar framework (Rahul Modak and Dr Rahul Walawalkar). Think Manifolds, not PDEs.</p>
+</section>
+</body></html>

@@ -14,6 +14,8 @@ Read README.md and WIND_TURBINE_EXAMPLE/turbine_mw.py in MW_Geometric_Intelligen
 train with and without priors, and report accuracy and how often each model breaks the laws.
 ```
 
+**Read first:** [Developing_Intuition_MW_Book.pdf](Developing_Intuition_MW_Book.pdf). It has the thin-manifold test (will MW\* win here?), the prior decision tree (law / shape / knob, weights, naming) and the tuning ladder (independent solver data, priors on vs off, shuffle and wrong-law controls, known-truth gates). Fill its decision card before training.
+
 **What to give the agent:** the device, its inputs and outputs with units, the laws that govern it, and an open-source solver that can generate data.
 
 **The workflow the agent follows**
