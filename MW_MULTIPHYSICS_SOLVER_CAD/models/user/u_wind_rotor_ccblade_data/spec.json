@@ -1,7 +1,7 @@
 {
  "id": "u_wind_rotor_ccblade_data",
  "title": "Wind rotor (CCBlade data)",
- "created": "2026-12-19 09:17:42",
+ "created": "2026-12-19 09:36:13",
  "dials": [
   "lam_d",
   "c_scale",
@@ -92,5 +92,5 @@
   "epochs": 300,
   "hidden": 64
  },
- "updated": "2026-12-19 09:17:42"
+ "updated": "2026-12-19 09:36:13"
 }

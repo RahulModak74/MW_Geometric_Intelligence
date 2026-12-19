@@ -112,18 +112,34 @@
   "n": 24,
   "failed": 0,
   "pass": true,
-  "seconds": 12.5
+  "seconds": 12.3
  },
  "files": [
   "blade_GA.dxf",
   "blade_GA.pdf",
   "blade_GA.png",
+  "ccblade_data.csv",
   "rotor.step",
   "rotor.stl",
   "rotor_blade.step",
   "rotor_blade_iso.png",
   "rotor_cad.json",
   "rotor_iso.png",
-  "turbine_viewer.html"
+  "run.log",
+  "search.json",
+  "summary.json",
+  "turbine_viewer.html",
+  "winner_blade_GA.dxf",
+  "winner_blade_GA.pdf",
+  "winner_blade_GA.png",
+  "winner_design.json",
+  "winner_rotor.step",
+  "winner_rotor.stl",
+  "winner_rotor_blade.step",
+  "winner_rotor_blade_iso.png",
+  "winner_rotor_cad.json",
+  "winner_rotor_iso.png",
+  "winner_spec.json",
+  "winner_viewer.html"
  ]
 }

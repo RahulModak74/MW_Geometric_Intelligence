@@ -19,7 +19,7 @@ import os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 M = os.path.join(ROOT, "modules")
 GEO = os.environ.get("MW_GEOMETRIC_ROOT", os.path.abspath(os.path.join(ROOT, "..")))   # this folder sits inside MW_Geometric_Intelligence
-FWK = os.environ.get("MW_FRAMEWORK_ROOT", os.path.expanduser("~/MW_Framework"))
+FWK = os.environ.get("MW_FRAMEWORK_ROOT", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "MW_FRAMEWORK")))
 QGR = os.environ.get("MW_QG_ROOT", os.path.expanduser("~/QUANTUM_GRAVITY_WITH_MW"))
 PY = os.environ.get("MW_PYTHON", "python3")
 CAD = os.path.join(ROOT, "runs", "cad")
@@ -64,10 +64,17 @@ MODELS = [
              "cmd": [PY, "-m", "mwcad.studies", "turbine-data", "400"], "cwd": ROOT},
             {"id": "build", "label": "Study 4: build the MW* manifold on the CCBlade data (with / without priors)", "eta": "~2 min",
              "cmd": [PY, "-m", "mwmp.user_models", "build", "u_wind_rotor_ccblade_data"], "cwd": ROOT, "env": {"MW_DEVICE": "cpu"}},
+            {"id": "search", "label": "Study 5: MW* search 2,000 designs -> top 5 on CCBlade -> winner CAD, drawing, 3-D viewer", "eta": "~40 s",
+             "cmd": [PY, "-m", "mwcad.wind_pipeline"], "cwd": ROOT, "env": {"MW_DEVICE": "cpu"}},
+            {"id": "all", "label": "Everything: run_wind_turbine.sh (tests, data, train, search, CAD, viewers)", "eta": "~4 min",
+             "cmd": ["bash", "run_wind_turbine.sh", "--no-show"], "cwd": ROOT},
             {"id": "tests", "label": "Known-truth tests: CCBlade vs NREL 5 MW reference, Cp at NREL design, CAD gate", "eta": "~30 s",
              "cmd": [PY, "tests/test_case_wind_turbine.py"], "cwd": ROOT},
         ],
-        "results": [{"type": "html", "label": "3-D viewer: rotor on tower, spinning", "path": _p(CAD, "wind_turbine", "turbine_viewer.html")},
+        "results": [{"type": "html", "label": "3-D viewer: the MW* winner (searched, checked on CCBlade)", "path": _p(CAD, "wind_turbine", "winner_viewer.html")},
+                    {"type": "image", "label": "A3 drawing: the MW* winner", "path": _p(CAD, "wind_turbine", "winner_blade_GA.png")},
+                    {"type": "json", "label": "MW* search + CCBlade check (top 5)", "path": _p(CAD, "wind_turbine", "search.json")},
+                    {"type": "html", "label": "3-D viewer: NREL-like reference rotor", "path": _p(CAD, "wind_turbine", "turbine_viewer.html")},
                     {"type": "image", "label": "A3 drawing (blade GA)", "path": _p(CAD, "wind_turbine", "blade_GA.png")},
                     {"type": "image", "label": "Rotor (CAD render)", "path": _p(CAD, "wind_turbine", "rotor_iso.png")},
                     {"type": "json", "label": "CAD + gate summary", "path": _p(CAD, "wind_turbine", "summary.json")},
@@ -75,7 +82,9 @@ MODELS = [
                     {"type": "json", "label": "MW* build on CCBlade data", "path": _p(ROOT, "models", "user", "u_wind_rotor_ccblade_data", "results.json")}],
         "headline": [["CCBlade vs NREL 5 MW reference", "passes"], ["Cp at NREL-like design (clean / x2 drag)", "0.459 / 0.424"],
                      ["Energy lost to erosion (x2 drag)", "7.7 %"], ["CAD gate", "every design in the box builds"],
-                     ["MW* on 400 CCBlade solves, held out", "Cp 2.4 %, CT 0.7 % of range"]],
+                     ["MW* on 400 CCBlade solves, held out", "Cp 2.4 %, CT 0.7 % of range"],
+                     ["MW* winner vs CCBlade (top 5)", "within 0.7 % on Cp"],
+                     ["Winner vs reference blade, Cp at x1.5 drag", "0.466 vs 0.442 (+5.4 %), CT 0.80 vs 0.68"]],
     },
     {
         "id": "ev_pack_cad", "kind": "cad", "module": "CAD + Battery (pack design)", "thumb": "pack",

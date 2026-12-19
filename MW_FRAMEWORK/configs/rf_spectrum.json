@@ -1,0 +1,292 @@
+{
+  "domain": "rf_spectrum",
+  "description": "25-band passive RF survey (GNSS, aviation, cellular, Wi-Fi, ISM, broadcast). Power in dBm per band. Train on a normal survey; flag jamming, spoofing and rogue links.",
+  "features": [
+    {
+      "name": "GNSS_L1",
+      "baseline": -128.0,
+      "sigma": 1.4,
+      "tier": 1,
+      "group": "gnss",
+      "unit": "dBm"
+    },
+    {
+      "name": "GNSS_L2",
+      "baseline": -131.0,
+      "sigma": 1.4,
+      "tier": 1,
+      "group": "gnss",
+      "unit": "dBm"
+    },
+    {
+      "name": "GNSS_L5",
+      "baseline": -127.5,
+      "sigma": 1.4,
+      "tier": 1,
+      "group": "gnss",
+      "unit": "dBm"
+    },
+    {
+      "name": "GLONASS_G1",
+      "baseline": -130.0,
+      "sigma": 1.4,
+      "tier": 1,
+      "group": "gnss",
+      "unit": "dBm"
+    },
+    {
+      "name": "NAVIC_L5",
+      "baseline": -129.0,
+      "sigma": 1.4,
+      "tier": 1,
+      "group": "gnss",
+      "unit": "dBm"
+    },
+    {
+      "name": "ADSB_1090",
+      "baseline": -85.0,
+      "sigma": 4.0,
+      "tier": 2,
+      "group": "air",
+      "unit": "dBm"
+    },
+    {
+      "name": "VHF_AIR",
+      "baseline": -90.0,
+      "sigma": 4.0,
+      "tier": 2,
+      "group": "air",
+      "unit": "dBm"
+    },
+    {
+      "name": "LTE_700",
+      "baseline": -72.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "LTE_850",
+      "baseline": -74.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "LTE_900",
+      "baseline": -73.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "LTE_1800",
+      "baseline": -76.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "LTE_2100",
+      "baseline": -78.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "LTE_2300",
+      "baseline": -80.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "NR_3500",
+      "baseline": -84.0,
+      "sigma": 3.0,
+      "tier": 2,
+      "group": "cell",
+      "unit": "dBm"
+    },
+    {
+      "name": "WIFI_2G4",
+      "baseline": -65.0,
+      "sigma": 4.0,
+      "tier": 2,
+      "group": "wifi",
+      "unit": "dBm"
+    },
+    {
+      "name": "WIFI_5G",
+      "baseline": -72.0,
+      "sigma": 4.0,
+      "tier": 2,
+      "group": "wifi",
+      "unit": "dBm"
+    },
+    {
+      "name": "ISM_2G4_NB",
+      "baseline": -95.0,
+      "sigma": 1.6,
+      "tier": 2,
+      "group": "drone",
+      "unit": "dBm"
+    },
+    {
+      "name": "ISM_5G8",
+      "baseline": -92.0,
+      "sigma": 1.6,
+      "tier": 2,
+      "group": "drone",
+      "unit": "dBm"
+    },
+    {
+      "name": "ISM_433",
+      "baseline": -96.0,
+      "sigma": 2.5,
+      "tier": 2,
+      "group": "ism",
+      "unit": "dBm"
+    },
+    {
+      "name": "ISM_868",
+      "baseline": -98.0,
+      "sigma": 2.5,
+      "tier": 2,
+      "group": "ism",
+      "unit": "dBm"
+    },
+    {
+      "name": "FM_BCAST",
+      "baseline": -45.0,
+      "sigma": 2.0,
+      "tier": 2,
+      "group": "bcast",
+      "unit": "dBm"
+    },
+    {
+      "name": "UHF_TV",
+      "baseline": -60.0,
+      "sigma": 2.5,
+      "tier": 2,
+      "group": "bcast",
+      "unit": "dBm"
+    },
+    {
+      "name": "NOISE_FLOOR_LO",
+      "baseline": -110.0,
+      "sigma": 0.7,
+      "tier": 1,
+      "group": "floor",
+      "unit": "dBm"
+    },
+    {
+      "name": "NOISE_FLOOR_HI",
+      "baseline": -104.0,
+      "sigma": 0.7,
+      "tier": 1,
+      "group": "floor",
+      "unit": "dBm"
+    },
+    {
+      "name": "RX_TEMP_C",
+      "baseline": 35.0,
+      "sigma": 6.0,
+      "tier": 1,
+      "group": "rx",
+      "unit": "degC"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "gnss_l1_below_noise",
+      "type": "range",
+      "feature": "GNSS_L1",
+      "min": -140,
+      "max": -118,
+      "tolerance": 1.0,
+      "why": "GNSS arrives ~20 dB below thermal noise. A strong L1 is a jammer or spoofer, never a satellite."
+    },
+    {
+      "name": "gnss_l2_below_noise",
+      "type": "range",
+      "feature": "GNSS_L2",
+      "min": -142,
+      "max": -120,
+      "tolerance": 1.0,
+      "why": "Same for L2."
+    },
+    {
+      "name": "gnss_l5_below_noise",
+      "type": "range",
+      "feature": "GNSS_L5",
+      "min": -140,
+      "max": -118,
+      "tolerance": 1.0,
+      "why": "Same for L5."
+    },
+    {
+      "name": "l1_l2_power_link",
+      "type": "linear",
+      "terms": {
+        "GNSS_L1": 1.0,
+        "GNSS_L2": -1.0
+      },
+      "constant": -3.0,
+      "tolerance": 0.8,
+      "why": "Same satellites, same sky: L1 sits ~3 dB above L2. Spoofers that fake L1 only break this link."
+    },
+    {
+      "name": "l1_l5_power_link",
+      "type": "linear",
+      "terms": {
+        "GNSS_L1": 1.0,
+        "GNSS_L5": -1.0
+      },
+      "constant": -0.5,
+      "tolerance": 0.8,
+      "why": "L5 tracks L1 for the same reason."
+    },
+    {
+      "name": "noise_floor_temperature",
+      "type": "linear",
+      "terms": {
+        "NOISE_FLOOR_LO": 1.0,
+        "RX_TEMP_C": -0.1
+      },
+      "constant": 113.5,
+      "tolerance": 0.6,
+      "why": "Receiver noise floor rises with front-end temperature (thermal noise + LNA gain drift), ~0.1 dB per degC on low-cost SDRs."
+    },
+    {
+      "name": "noise_floor_spacing",
+      "type": "linear",
+      "terms": {
+        "NOISE_FLOOR_HI": 1.0,
+        "NOISE_FLOOR_LO": -1.0
+      },
+      "constant": -6.0,
+      "tolerance": 0.6,
+      "why": "Both floors share the same front end, so their gap is fixed by bandwidth."
+    }
+  ],
+  "architecture": {
+    "latent_dim": 4,
+    "hidden_dim": 64,
+    "dropout": 0.1,
+    "kl_weight": 0.1
+  },
+  "training": {
+    "epochs": 150,
+    "lr": 0.001,
+    "batch_size": 128,
+    "calibration_split": 0.2,
+    "calibration_percentile": 99.0
+  }
+}

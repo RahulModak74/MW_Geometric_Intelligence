@@ -9,3 +9,4 @@ runs/compiled/
 runs/sweeps/
 *.stl
 runs/cad/*/ccblade_data.csv.bak
+runs/cad/*/run.log

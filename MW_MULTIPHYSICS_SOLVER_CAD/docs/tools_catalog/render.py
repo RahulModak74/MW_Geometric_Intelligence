@@ -23,7 +23,7 @@ for c, name, lic, role, v, mw, what, usp in T:
                 f'<td><span class="role" style="background:{col}">{lab}</span></td><td>{e(what)}{note}</td><td>{e(usp)}</td></tr>')
 
 n = {r: sum(1 for t in T if t[3] == r) for r in ROLE}
-img = lambda f: (HERE / f).as_uri()
+img = lambda f: f   # relative to the html file
 doc = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>49 open tools + MW*</title><style>
 @page {{ size: A4; margin: 14mm 12mm 16mm; }}
 body {{ font-family: 'DejaVu Sans', Arial, sans-serif; color:#0f172a; font-size:10.5px; line-height:1.45 }}

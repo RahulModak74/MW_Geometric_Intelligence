@@ -1,11 +1,36 @@
 # MW* Multiphysics Solver + CAD: an open, COMSOL-scale workbench
 
+> ## 🚀 No GPU. Full solver fidelity. Thousands of designs in seconds.
+> MW\* turns the open solvers you already trust into a design engine that runs on a **laptop CPU**: no GPU, no HPC, no mesh,
+> no licence. The manifold is learned from full-fidelity solver runs (NREL CCBlade, PyBaMM DFN, PySCF DFT, Gmsh + scikit-fem)
+> with the laws of physics as priors, and every finalist goes back to the same solver, so the design you ship carries the
+> solver's fidelity, not a surrogate's guess.
+>
+> - **Search, not solve:** 2,000 rotor designs read in 3 s; the best five agree with CCBlade to within 0.7 %.
+> - **Speed per answer:** 0.087 ms vs 1.69 s for a coupled PyBaMM solve (~19,500x); 0.2 ms vs ~40 s for DFT.
+> - **Hidden truths recovered:** blade erosion, cooling coefficients, ageing constants, fitted as law parameters.
+> - **Trust you can audit:** MW\* distance on every answer, known-truth gates before use, the solver re-check at the end.
+> - **Integration on top:** open CAD front end (STEP, A3 drawing, interactive 3-D view) and one command from data to design.
+>
+> 📘 The method, with the numbers: **[*MW\*: A New Mathematical Solver* (Edition 3)](../MW_Solver_Edition3.pdf)**.
+
+
 **Pick an open CAD for the front end. Pick an open solver to make the data. MW\* learns the whole design space in between,
 then searches thousands of designs in seconds, and is trusted only after known-truth gates.**
 
 This is MW\* in **Regime 2**: it does not replace the solvers you trust, it stands on their shoulders. The solvers measure a
 few hundred points of the landscape; MW\* draws the map; you navigate on the map and walk back to the solver only to confirm
 the summit. MW\* never meshes: the learned manifold replaces the mesh.
+
+▶️ **One command, data to 3-D view (about 3 minutes on a laptop CPU):** `./run_wind_turbine.sh`. It runs the known-truth tests,
+makes 400 CCBlade rotors, trains MW\*, searches 2,000 designs on the manifold (3 s), checks the best five on CCBlade (all within
+0.7 %), builds the winner in CAD (STEP + A3 drawing) and opens its spinning 3-D view. Designing for worn blades, the winner
+gives **Cp 0.466 vs 0.442 for the NREL-like reference blade (+5.4 %)**, at a higher thrust (CT 0.80 vs 0.68).
+
+📗 **Where MW\* replaced commercial solvers**, how open solvers made the data, and rough time and resources against
+COMSOL / Ansys for Step 1 and for full professional work: [`docs/WHERE_MW_SOLVER_REPLACED_COMMERCIAL_SOLVERS.pdf`](docs/WHERE_MW_SOLVER_REPLACED_COMMERCIAL_SOLVERS.pdf)
+
+🧠 Built on the **[MW\* Framework](../MW_FRAMEWORK)**, the core library in this repository; this workbench is one application of it.
 
 📘 **The map of 49 open CAD / FEA / CAM / factory / PLM tools**, what each is, how to plug it in and what MW\* adds:
 [`docs/Open_CAD_and_Solvers_for_MW.pdf`](docs/Open_CAD_and_Solvers_for_MW.pdf)
@@ -41,7 +66,8 @@ Also included: a PM generator case (build123d section → Gmsh → scikit-fem ma
 ## Start
 
 ```bash
-pip install fastapi uvicorn torch pyro-ppl pybamm pyscf numpy scipy matplotlib pandas build123d ezdxf
+pip install fastapi uvicorn torch pyro-ppl scikit-learn pybamm pyscf numpy scipy matplotlib pandas build123d ezdxf
+# the MW* core library is ../MW_FRAMEWORK (found automatically; MW_FRAMEWORK_ROOT overrides)
 cd web && npm install && npx vite build && cd ..        # UI (Node 18+), once
 python3 -m uvicorn server.app:app --port 8795           # open http://localhost:8795
 ```
@@ -55,7 +81,9 @@ Studies rebuild everything:
 | Study 2 | rotor STEP/STL + A3 drawing + CAD gate over the design box |
 | Study 3 | 400 CCBlade solves → the ready model *Wind rotor (CCBlade data)* with the Betz law as a prior |
 | Study 4 | build its MW\* manifold (with and without priors, held-out test) |
-| Study 5 | known-truth tests (CCBlade vs NREL 5 MW reference, Cp at the NREL design, CAD gate) |
+| Study 5 | MW\* search of 2,000 designs → top 5 checked on CCBlade → winner CAD, drawing, 3-D viewer |
+| Everything | `run_wind_turbine.sh` (also from the shell: `--rows`, `--designs`, `--cd`, `--ct-cap`, `--no-show`) |
+| Tests | known-truth tests (CCBlade vs NREL 5 MW reference, Cp at the NREL design, CAD gate) |
 
 *For developers*
 - *Without the UI: `python3 -m mwcad.studies turbine-viewer | turbine-cad | turbine-data 400 | pack-cad | pack-viewer`
@@ -93,7 +121,8 @@ Studies rebuild everything:
 | High-entropy Na-ion cathode sites | PySCF DFT |
 | Sparse Hilbert space: fibre-bundle chains (1000-qubit QFT in 32 kB) | mwqc, checked against exact answers |
 | Wind turbine with the Betz limit (`../WIND_TURBINE_EXAMPLE`) | rotor power model |
-| Navier-Stokes validator, Kerr black holes | [mw-framework](https://github.com/RahulModak74/mw-framework) and the quantum-gravity repo, run in place if present |
+| Navier-Stokes validator | [`../MW_FRAMEWORK`](../MW_FRAMEWORK) example 06 |
+| Kerr black holes | the quantum-gravity repo, run in place if present |
 
 COMSOL workflow: Import data → Add Physics → laws as equations → Multiphysics couplings → Build Manifold → Virtual Lab →
 Parameter Sweep (Power BI-ready `export.csv`) → Compile App (`.mwapp.zip`, needs only torch + numpy).

@@ -9,12 +9,31 @@
 
 *\*MW = Modak–Walawalkar framework (Rahul Modak and Dr Rahul Walawalkar).*
 
-## 🛠️ New: MW\* Multiphysics Solver + CAD, open
+## 🚀 No GPU, full-fidelity design with MW\*
+
+Design at the fidelity of the solvers you trust, on a **laptop CPU**: no GPU, no HPC, no mesh, no licence. MW\* learns the
+design space from full-fidelity open-solver runs with the laws of physics as priors, searches thousands of designs in
+seconds, and re-checks every finalist on the same solver. Wind rotor: **2,000 designs in 3 s, best five within 0.7 % of NREL
+CCBlade**; electro-thermal cell: **0.087 ms per answer vs 1.69 s per PyBaMM solve**; DFT surrogate **0.2 ms vs ~40 s**.
+The method and its numbers: **[*MW\*: A New Mathematical Solver*](MW_Solver_Edition3.pdf)**; the code: the framework and
+the solver below.
+
+## 🧠 MW\* Framework: the core library, open
+
+**[MW_FRAMEWORK](MW_FRAMEWORK/)**: physics as Bayesian priors on a learned manifold, in code you can read in an afternoon
+and run on a laptop CPU. `MWVAE` + `constraint()` / `bound()` for laws, unknown constants as latent variables, MW\* distance
+for trust, manifold algebra (product, fibre, glue), geodesics and a Lorentzian arrow of time, plus a scikit-learn style
+`MWDetector`. Seven runnable examples, each answering one *why*. Every application below is built on it.
+
+## 🛠️ Application: MW\* Multiphysics Solver + CAD, open
 
 **[MW_MULTIPHYSICS_SOLVER_CAD](MW_MULTIPHYSICS_SOLVER_CAD/)**: a COMSOL-style workbench where an open CAD is the front end,
 an open solver makes the trusted data, and MW\* learns the design space in between (Regime 2). Prebuilt: a **wind-turbine
 rotor** (build123d CAD + NREL CCBlade data, spinning 3-D view) and an **EV battery pack** (build123d CAD + PyBaMM-trained
-cells, explode / lid / current path in 3-D). Plus the map of
+cells, explode / lid / current path in 3-D). One command, `./run_wind_turbine.sh`, goes from solver data to a searched,
+solver-checked, CAD-built winner in about 3 minutes on a laptop CPU; see
+**[where MW\* replaced commercial solvers](MW_MULTIPHYSICS_SOLVER_CAD/docs/WHERE_MW_SOLVER_REPLACED_COMMERCIAL_SOLVERS.pdf)**, with rough
+time and resources against COMSOL / Ansys. Plus the map of
 **[49 open CAD, FEA, CAM and PLM tools and how each plugs into MW\*](MW_MULTIPHYSICS_SOLVER_CAD/docs/Open_CAD_and_Solvers_for_MW.pdf)**.
 
 🤖 **Using an AI agent?** Point it at **[AGENT.md](AGENT.md)** and give it your problem. An agent can run the workflow end to end for an acceptable solution; human tweaking makes it much sharper.

@@ -54,9 +54,9 @@ known-truth gates is never trusted.</div>
 <div class="pb"></div>
 <h2>Prebuilt today, inside the MW* Multiphysics Solver</h2>
 <div class="two"><div><b>EV battery pack:</b> CAD (build123d) + PyBaMM-trained cell model. Explode, lift the lid, trace the current path, colour cells by a year-2 BMS log. Cell n in CAD = series group n = CVn in the log.
-<img class="shot" src="file:///home/rahul/MW_Multiphysics_Solver/docs/tools_catalog/ui_pack.png"></div>
+<img class="shot" src="ui_pack.png"></div>
 <div><b>Wind-turbine rotor:</b> CAD (build123d) + NREL CCBlade data + MW*. CCBlade passes NREL's own 5 MW reference test; Cp clean 0.459, eroded (2x drag) 0.424: 7.7 % energy lost.
-<img class="shot" src="file:///home/rahul/MW_Multiphysics_Solver/docs/tools_catalog/ui_turb.png"></div></div>
+<img class="shot" src="ui_turb.png"></div></div>
 <div class="dev"><b>For developers.</b> Open the Application Library and pick a <b>CAD + SOLVER</b> card. Study 1 builds the 3-D viewer, Study 2 the STEP, A3 drawing and CAD gate, and Study 3 runs the solver and hands the data to MW* as a ready model; Build trains it. Command line: <code>python3 -m mwcad.studies turbine-viewer | turbine-cad | turbine-data 400 | pack-cad | pack-viewer</code>.</div>
 
 <h2>How to add a tool</h2>
