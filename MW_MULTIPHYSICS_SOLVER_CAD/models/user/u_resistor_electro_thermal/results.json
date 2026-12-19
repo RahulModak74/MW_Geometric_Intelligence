@@ -1,0 +1,60 @@
+{
+ "model": "u_resistor_electro_thermal",
+ "n_train": 1200,
+ "n_test": 300,
+ "manifold": {
+  "latent_dim": 3,
+  "hidden": 64,
+  "epochs": 150
+ },
+ "A_mw_priors": {
+  "rmse": {
+   "voltage_v": 0.0809949446738902,
+   "power_w": 0.8818879691766857,
+   "temp_rise_c": 0.23705750445158677
+  },
+  "rmse_pct_of_range": {
+   "voltage_v": 0.43148811898452094,
+   "power_w": 0.4603199269240041,
+   "temp_rise_c": 1.2209681947193889
+  },
+  "violations_held_out_predictions": {
+   "electric_currents.ohm_s_law": 0.0,
+   "electric_currents.electrical_power": 0.0,
+   "heat_transfer.heating_is_non_negative": 0.0,
+   "coupling.joule_heating": 0.0
+  },
+  "violations_random_settings": {
+   "electric_currents.ohm_s_law": 0.0,
+   "electric_currents.electrical_power": 0.0,
+   "heat_transfer.heating_is_non_negative": 0.0,
+   "coupling.joule_heating": 0.0
+  }
+ },
+ "B_no_priors": {
+  "rmse": {
+   "voltage_v": 0.08681341850451842,
+   "power_w": 1.016279549363657,
+   "temp_rise_c": 0.22984753139965095
+  },
+  "rmse_pct_of_range": {
+   "voltage_v": 0.46248514402906993,
+   "power_w": 0.5304684316469138,
+   "temp_rise_c": 1.1838331215161046
+  },
+  "violations_held_out_predictions": {
+   "electric_currents.ohm_s_law": 0.0,
+   "electric_currents.electrical_power": 0.0,
+   "heat_transfer.heating_is_non_negative": 0.0,
+   "coupling.joule_heating": 0.0
+  },
+  "violations_random_settings": {
+   "electric_currents.ohm_s_law": 0.0,
+   "electric_currents.electrical_power": 0.0,
+   "heat_transfer.heating_is_non_negative": 0.0,
+   "coupling.joule_heating": 0.0
+  }
+ },
+ "seconds": 124.1898443698883,
+ "created": "2026-11-29 16:55"
+}

@@ -1,0 +1,12 @@
+[data] real PySCF labels: 150 (law fit 95 + val 18 + HELD-OUT test 37)
+[1] law fitted in 1.6 s. MAE eV [E_bind, LUMO]: fit [0.416 0.429], val [0.69  0.505], HELD-OUT [0.649 0.369]  (mean baseline [0.814 1.253])
+    generator noise sigma (from val residual): E_bind 0.846 eV, LUMO 0.866 eV
+[2] generated 30,000 labelled configs from the law in 37.6 s (1.25 ms each; real DFT ~60-120 s each on 1 core)
+[3] MW manifold variants, HELD-OUT real DFT MAE:
+    mean baseline                      MAE E_bind 0.814 eV, LUMO 1.253 eV
+    physics law alone                  MAE E_bind 0.649 eV, LUMO 0.369 eV
+    MW real only                       MAE E_bind 0.382 eV, LUMO 0.448 eV | +/-2sigma cov raw 0.27 -> cal 0.93
+    MW generated only                  MAE E_bind 0.638 eV, LUMO 0.382 eV | +/-2sigma cov raw 0.04 -> cal 0.99
+    MW generated + real(x10)           MAE E_bind 0.640 eV, LUMO 0.380 eV | +/-2sigma cov raw 0.03 -> cal 1.0
+[4] manifold screens 20,000 new configs in 0.09 s (4 us each)
+saved law_manifold_results.json

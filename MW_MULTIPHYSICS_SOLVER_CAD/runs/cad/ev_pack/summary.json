@@ -1,0 +1,28 @@
+{
+ "design": {
+  "name": "E5",
+  "S": 96,
+  "P": 1,
+  "cooling": "liquid"
+ },
+ "numbers": {
+  "cells": 96,
+  "modules": 8,
+  "module": "12S1P",
+  "nominal_V": 307.2,
+  "capacity_Ah": 100.0,
+  "energy_kWh": 30.72,
+  "envelope_mm": [
+   1105,
+   622,
+   267
+  ],
+  "envelope_L": 183.5,
+  "cell_mass_kg_assumed": 192.0,
+  "cell_Wh_per_L_of_envelope": 167
+ },
+ "gate": {
+  "n": 20,
+  "failed": 0
+ }
+}

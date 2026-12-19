@@ -1,0 +1,62 @@
+
+====================================================================================================
+1. LIVE DFT: 3 new configurations, real PySCF (PBE/def2-SVP), running in the background
+====================================================================================================
+   cfg 600000: Ti cluster + Na+, 9 environment charges  -> DFT started
+   cfg 600001: V cluster + Na+, 9 environment charges  -> DFT started
+   cfg 600002: Nb cluster + Na+, 6 environment charges  -> DFT started
+
+====================================================================================================
+2. TRAIN the MW surrogate on 195 real DFT labels  (held out: 37 labels it never sees; 18 for calibration)
+====================================================================================================
+   trained ensemble of 5 in 73 s on CPU; error bars calibrated on 18 separate labels
+
+====================================================================================================
+3. BLIND TEST: surrogate predicts the live configs, then real DFT answers arrive
+====================================================================================================
+   predictions made (before DFT finished):
+     cfg 600000 Ti  E_bind -0.36 +/- 0.11 eV (2 sigma)   LUMO -24.0 +/- 1.5 eV
+     cfg 600001 V   E_bind -1.00 +/- 3.06 eV (2 sigma)   LUMO -39.2 +/- 1.5 eV
+     cfg 600002 Nb  E_bind +1.43 +/- 2.72 eV (2 sigma)   LUMO -25.6 +/- 1.5 eV
+   DFT answers (waited 28 s more):
+     cfg 600000  DFT E_bind -0.89 eV  vs predicted -0.36  |err| 0.53 eV  OUTSIDE the 2-sigma bar;  DFT took 103 s;  LUMO DFT -24.4 vs -24.0
+     cfg 600001  DFT E_bind -0.51 eV  vs predicted -1.00  |err| 0.50 eV  inside the 2-sigma bar;  DFT took 94 s;  LUMO DFT -39.1 vs -39.2
+     cfg 600002  DFT E_bind +0.90 eV  vs predicted +1.43  |err| 0.53 eV  inside the 2-sigma bar;  DFT took 66 s;  LUMO DFT -26.0 vs -25.6
+
+====================================================================================================
+4. ACCURACY on held-out real DFT labels the surrogate never saw
+====================================================================================================
+   Na+ affinity (E_bind), 37 held-out labels, MAE in eV:
+      predict-the-average              0.854
+      closed-form baseline (ridge)     0.741
+      MW surrogate                     0.243   (median 0.185)   chemical accuracy is 0.043 eV: we are not there
+   honest error bars: the +/-2 sigma interval contains the DFT answer 97% of the time (target 95%)
+   redox-level indicator (LUMO): closed-form law MAE 0.393 eV vs predict-the-average 3.379 eV
+
+====================================================================================================
+5. SCREEN 20,000 new virtual configurations (no DFT)
+====================================================================================================
+   surrogate: 0.13 s for 20,000 configs (7 microseconds each)
+   DFT for the same job at the measured 77 s per config on one core: about 427 CPU-hours
+   87% of the screened configs lie inside the surrogate's training domain; the rest are flagged, not trusted
+   strongest predicted Na+ affinity among in-domain configs (E_bind, 2-sigma):
+      cfg 460719  Zr  -3.16 +/- 0.90 eV
+      cfg 452191  Zr  -2.69 +/- 2.01 eV
+      cfg 451703  Zr  -2.56 +/- 1.51 eV
+      cfg 451759  Zr  -2.50 +/- 2.18 eV
+      cfg 461531  Zr  -2.45 +/- 1.89 eV
+   next DFT batch (active-learning queue, most uncertain): [253546, 452505, 264378, 454769, 459491, 258688, 456533, 468535, 464943, 253278]
+
+   figure saved: /home/rahul/MW_USE_CASES_PRIVATE/na_he_cathode_demo/demo_output.png
+
+====================================================================================================
+6. WHAT THIS COVERS FROM THE PROJECT DESCRIPTION, AND WHAT IT DOES NOT
+====================================================================================================
+   ML-assisted computational screening of cathode candidates    DONE here: screen in seconds, flags what it cannot trust
+   Atomistic modelling + DFT calculations                       PARTIAL: real DFT (PySCF) on Na+ / oxo-hydroxo clusters; periodic VASP/QE needs your structures
+   Local distortion / high-entropy disorder                     PARTIAL: random distortion and mixed-metal environment (point charges); a true multi-metal lattice needs periodic data
+   Electrochemical properties (voltage)                         MISSING: only Na+ affinity and a redox-level indicator; voltage needs the reduced state and a periodic host
+   Molecular dynamics / ML potentials                           MISSING: not built; would sit on your MD/potential data
+   Calibrated uncertainty and what to run next                  DONE here: honest error bars + a ranked next-DFT queue
+   COMSOL / device-level multiphysics                           MISSING
+   Comparison with experiment                                   MISSING: needs experimental Na-ion data from you

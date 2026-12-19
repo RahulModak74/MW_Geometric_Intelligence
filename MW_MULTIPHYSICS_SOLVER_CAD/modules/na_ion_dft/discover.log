@@ -1,0 +1,33 @@
+[oof] MAE over 150 labels: E_bind 0.332 eV, LUMO 0.492 eV
+
+By central metal (MAE eV: E_bind, LUMO; mean |E_bind|):
+  Ti n= 30  0.262  0.359   mean E_bind -0.63
+  Zr n= 30  0.348  0.899   mean E_bind -0.36
+  V  n= 30  0.285  0.236   mean E_bind -0.18
+  Nb n= 30  0.318  0.509   mean E_bind -0.29
+  Mo n= 30  0.448  0.456   mean E_bind +0.08
+
+By factor tercile (MAE E_bind / LUMO eV, and share of the 20% worst E_bind errors):
+  Na-metal distance (A)
+     low  [   2.53,   3.30] n= 50  0.474 / 0.544   worst-share 28%
+     mid  [   3.30,   3.54] n= 50  0.236 / 0.373   worst-share 12%
+     high [   3.54,   4.29] n= 50  0.286 / 0.559   worst-share 20%
+  nearest Na-O (A)
+     low  [   1.90,   2.59] n= 50  0.482 / 0.568   worst-share 28%
+     mid  [   2.60,   2.80] n= 50  0.229 / 0.345   worst-share 10%
+     high [   2.80,   3.53] n= 50  0.286 / 0.563   worst-share 22%
+  embedding potential at Na
+     low  [   0.53,   0.67] n= 50  0.270 / 0.465   worst-share 16%
+     mid  [   0.68,   0.76] n= 50  0.236 / 0.423   worst-share 12%
+     high [   0.76,   0.99] n= 50  0.490 / 0.587   worst-share 32%
+  env. entropy
+     low  [  -0.00,   0.69] n= 45  0.320 / 0.535   worst-share 24%
+     mid  [   0.87,   1.01] n= 50  0.334 / 0.557   worst-share 16%
+     high [   1.10,   1.56] n= 55  0.340 / 0.397   worst-share 20%
+  E_bind label (eV)
+     low  [  -1.70,  -0.70] n= 50  0.202 / 0.551   worst-share 10%
+     mid  [  -0.68,  -0.13] n= 50  0.303 / 0.424   worst-share 16%
+     high [  -0.12,   5.96] n= 50  0.491 / 0.501   worst-share 34%
+
+Does the surrogate's own uncertainty flag the failures? Spearman(ood_score, E_bind error) = 0.31 (p=0.000)
+  top-20% most uncertain: MAE 0.717 vs rest 0.236

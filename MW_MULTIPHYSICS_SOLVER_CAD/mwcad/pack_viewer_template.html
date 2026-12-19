@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EV battery pack CAD</title>
+<meta name="claude:search" content="Interactive 3-D CAD of an electric-vehicle battery pack: 96 prismatic LFP cells in eight modules on a liquid cold plate, numbered in battery-management-system series order. Orbit, explode the layers, lift the lid, trace the current path, colour cells by a year-2 BMS log and switch between the pack designs an experiment ranked, with life at warranty, claim rates and CAD checks beside it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--mut:light-dark(#4a5170,#9aa3c0);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf5,#26304f);--co:#1240e0;--hot:light-dark(#d42a1a,#ff6b5c);--ok:light-dark(#0b7a3b,#46c37b);--bad:light-dark(#b42318,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+header{background:var(--co);color:#fff;padding:14px max(16px,2vw)}
+header h1{margin:0;font-size:clamp(26px,4vw,42px);line-height:1.05;font-weight:600}
+header p{margin:6px 0 0;color:#dfe6ff;max-width:78ch}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:min(70vh,640px);min-height:380px;border:1px solid var(--line);background:linear-gradient(180deg,light-dark(#f3f6ff,#0b1022) 0%,light-dark(#dfe6f7,#18213f) 100%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.bar{position:absolute;left:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.bar>*{pointer-events:auto}
+#views{top:10px}#modes{bottom:10px}
+button{font:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+#tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:6px 9px;font-size:14px;display:none;max-width:260px;box-shadow:0 2px 10px #0003}
+#legend{position:absolute;right:10px;top:64px;background:var(--bg);border:1px solid var(--line);padding:6px 9px;font-size:13px;max-width:230px}
+#legend i{display:block;height:10px;margin:4px 0}
+.panel{display:grid;gap:12px;align-content:start}
+.box{border:1px solid var(--line);padding:12px 14px}
+.box h2{margin:0 0 8px;font-size:17px;font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:0 10px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.big div{background:var(--zone);padding:10px}
+.big b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif}
+.big span{color:var(--mut);font-size:13px}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:15px}
+.row:last-child{border:0}
+.row span:first-child{color:var(--mut)}
+.row span:last-child{text-align:right}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+#chart{width:100%;height:170px;display:block}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.mark{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.mark:last-child{border:0}
+.mark button{min-width:92px;color:var(--hot);border-color:var(--hot);font-weight:600}
+.mark button[aria-pressed=true]{background:var(--hot);color:#fff}
+.mark small{color:var(--mut);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+td:nth-child(2){white-space:normal;min-width:200px}
+tr.win td{font-weight:600}
+.barc{display:inline-block;height:10px;background:var(--co);vertical-align:middle;margin-right:6px}
+.barc.bad{background:var(--bad)}
+ul{margin:6px 0 0;padding-left:20px}li{margin:3px 0}
+footer{max-width:1240px;margin:0 auto;padding:8px 16px 28px;color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">EV battery pack</h1>
+  <p id="lede">Loading…</p>
+</header>
+<main>
+  <div class="top">
+    <div id="stage"><div id="load">Loading 3-D pack…</div>
+      <div class="bar" id="views">
+        <button id="vIso" aria-pressed="true">Pack</button><button id="vTop">Top</button><button id="vFront">Front</button>
+        <button id="bExp" aria-pressed="false">Explode</button><button id="bLid" aria-pressed="false">Lid</button><button id="bPath" aria-pressed="false">Current path</button><button id="bSpin" aria-pressed="false">Turntable</button>
+      </div>
+      <div id="legend"></div>
+      <div class="bar" id="modes">
+        <button id="mSeries" aria-pressed="false">Series order</button><button id="mLog" aria-pressed="true">Year-2 log</button><button id="mMod" aria-pressed="false">Modules</button>
+      </div>
+      <div id="tip"></div>
+    </div>
+    <div class="panel">
+      <div class="box">
+        <h2>Design</h2>
+        <div class="seg" id="dsel"></div>
+        <p id="dlabel" style="margin:8px 0 0"></p>
+        <div class="big">
+          <div><b id="oP50" class="num">–</b><span>SoH at warranty, typical pack</span></div>
+          <div><b id="oP10" class="num">–</b><span>SoH at warranty, worst 1 in 10</span></div>
+          <div><b id="oClaim" class="num">–</b><span>packs below 70 % (claims)</span></div>
+          <div><b id="oRange" class="num">–</b><span>range when new, km</span></div>
+        </div>
+        <p id="effect" style="margin:10px 0 0;font-size:15px"></p>
+      </div>
+      <div class="box"><h2>Life to warranty, 1,000 packs</h2><svg id="chart" role="img" aria-label="State of health by year, typical pack and worst 1 in 10"></svg></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="box"><h2>Cells the app names</h2><div id="marks"></div></div>
+    <div class="box"><h2 id="readH">Year-2 log, read by the analytics engine</h2><div id="read"></div></div>
+    <div class="box"><h2>The CAD builds and checks out</h2><div id="cad"></div></div>
+  </div>
+  <div class="box" style="margin-top:16px"><h2>Every design the experiment scored</h2>
+    <div class="scroll"><table id="dtab"></table></div>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D = /*__DATA__*/null;
+const S = D.spec, $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows = a => a.map(([k, v, cl]) => `<div class="row"><span>${esc(k)}</span><span class="${cl || ''}">${esc(v)}</span></div>`).join('');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+$('title').textContent = S.title; $('readH').textContent = `${S.winner}'s year-2 log, read by the analytics engine`; $('lede').textContent = S.lede; $('foot').textContent = S.footer;
+const byId = Object.fromEntries(S.designs.map(d => [d.id, d]));
+
+// ---------- panels that do not change with the design ----------
+const R = S.read, L = S.log;
+$('read').innerHTML = rows([
+  ['Pack health (SoH)', R.soh_pct + ' %'], ['Cycles counted', R.cycle_count], ['Weakest cell', 'cell ' + R.weakest_cell],
+  ['Spread at rest', R.rest_spread_mV + ' mV'], ['Mean temperature', R.temp_mean_C + ' °C'], ['Median DCIR', R.dcir_median_mohm + ' mΩ'],
+  ['Physics checks', R.physics, 'pass'],
+  ['Forecast at warranty', `${R.forecast_at_warranty.p10}–${R.forecast_at_warranty.p90} % (mean ${R.forecast_at_warranty.mean})`]]) +
+  `<p style="margin:8px 0 0;font-size:14px;color:var(--mut)">Engine ${esc(S.engine)}, model ${esc(S.model)}. Top actions:</p><ul>${R.actions.slice(0, 3).map(a => `<li>${esc(a)}</li>`).join('')}</ul>`;
+const lowest = L.lowest[0];
+$('marks').innerHTML = S.marks.map((m, i) => `<div class="mark"><button id="mk${i}" aria-pressed="false">Cell ${esc(m.group)}</button><small>${esc(m.why)}</small></div>`).join('') +
+  `<p style="margin:8px 0 0;font-size:14px">At the pack's empty end the log's lowest cell is <b>cell ${esc(lowest)}</b> (${esc(L.dev_mV[lowest - 1].toFixed(1))} mV under the pack mean, ${esc(L.rows)} log rows)${lowest === R.truth_weakest_group ? ', the same cell the .pt made weakest in this pack.' : '.'}</p>`;
+
+// ---------- 3-D ----------
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(32, 1, 0.01, 50);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+const dark = () => document.documentElement.dataset.theme === 'dark' || (document.documentElement.dataset.theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+scene.add(new THREE.HemisphereLight(0xf2f5ff, 0x404858, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 0.75); sun.position.set(-1.2, 2.4, 1.6); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xdfe6ff, 0.3); fill.position.set(1.5, 0.8, -1.2); scene.add(fill);
+
+const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const geom = m => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(b64(m.pos, Float32Array), 3)); g.setIndex(new THREE.BufferAttribute(b64(m.idx, Uint32Array), 1)); g.computeVertexNormals(); return g; };
+const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.15, ...o });
+
+const COL = { tray: 0x8e96a6, frames: 0x5b6475, plate: 0x3b7fd9, bay: 0x2f3542, busbars: 0xc8873a, lid: 0x9aa3b5, sensors: 0xffffff };
+const built = {};
+function buildGeo(key) {
+  const G = D.geos[key], root = new THREE.Group(), L = {};
+  for (const k of ['tray', 'bay', 'plate', 'modules', 'bus', 'lid']) { L[k] = new THREE.Group(); root.add(L[k]); }
+  const add = (k, layer, o) => { if (G.meshes[k]) layer.add(new THREE.Mesh(geom(G.meshes[k]), mat(COL[k], o))); };
+  add('tray', L.tray, { side: THREE.DoubleSide }); add('bay', L.bay); add('plate', L.plate, { roughness: 0.35, metalness: 0.4 });
+  add('frames', L.modules); add('busbars', L.bus, { metalness: 0.7, roughness: 0.3 }); add('sensors', L.bus, { emissive: 0x333333 });
+  add('lid', L.lid, { transparent: true, opacity: 0.85 });
+  const cg = geom(G.meshes.cell), cells = [];
+  for (const c of G.cells) {
+    const m = new THREE.Mesh(cg, mat(0x6f86b8, { roughness: 0.5, metalness: 0.1 }));
+    m.position.set(...c.pos); m.userData = c; L.modules.add(m); cells[c.g] = m;
+  }
+  const tg = geom(G.meshes.terminal), n = G.cells.length * 2;
+  const tm = new THREE.InstancedMesh(tg, mat(0xffffff, { metalness: 0.6, roughness: 0.3 }), n), o = new THREE.Object3D(), red = new THREE.Color(0xd42a1a), blk = new THREE.Color(0x1d2230);
+  G.cells.forEach((c, i) => [1, -1].forEach((s, j) => {
+    o.position.set(c.pos[0], c.pos[1] + G.term.h, c.pos[2] - s * G.term.dy); o.updateMatrix(); tm.setMatrixAt(2 * i + j, o.matrix);
+    tm.setColorAt(2 * i + j, ((s === 1) !== c.flip) ? red : blk);
+  }));
+  L.modules.add(tm);
+  const lm = new THREE.LineBasicMaterial({ color: 0xc8873a });
+  for (const k of G.links) {
+    const a = new THREE.Vector3(...k.a), b = new THREE.Vector3(...k.b), h = 0.025;
+    L.bus.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a, a.clone().setY(a.y + h), b.clone().setY(b.y + h), b]), lm));
+  }
+  const path = [];
+  for (let g = 1; g < cells.length; g++) path.push(new THREE.Vector3(cells[g].position.x, cells[g].position.y + G.term.h + 0.012, cells[g].position.z));
+  const c = new THREE.Vector3(G.size[0] / 2, G.size[1] / 2, -G.size[2] / 2);
+  root.position.sub(c);
+  root.visible = false; scene.add(root);
+  return built[key] = { root, L, cells, path, G };
+}
+
+const dot = new THREE.Mesh(new THREE.SphereGeometry(0.012, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+dot.visible = false;
+const halo = new THREE.Mesh(new THREE.SphereGeometry(0.028, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.35 }));
+dot.add(halo);
+
+let cur = null, design = S.winner, mode = 'log', hl = null, exp = 0, expT = 0, lid = false, pathOn = false, spin = false, pathT = 0;
+const lerp = (a, b, t) => a + (b - a) * t;
+function rgb(h) { return new THREE.Color(h); }
+function ramp(t) { // light steel -> deep blue
+  return new THREE.Color().setRGB(lerp(0.80, 0.07, t), lerp(0.85, 0.25, t), lerp(0.95, 0.88, t));
+}
+function diverge(v, m) { // negative (cell low at empty end) -> red, positive -> blue
+  const t = Math.max(-1, Math.min(1, v / m));
+  return t < 0 ? new THREE.Color().setRGB(lerp(0.86, 0.84, -t), lerp(0.88, 0.17, -t), lerp(0.92, 0.10, -t))
+               : new THREE.Color().setRGB(lerp(0.86, 0.10, t), lerp(0.88, 0.35, t), lerp(0.92, 0.85, t));
+}
+const logMax = Math.max(...L.dev_mV.map(Math.abs));
+function paint() {
+  const hasLog = design === S.winner;
+  $('mLog').disabled = !hasLog;
+  if (!hasLog && mode === 'log') mode = 'series';
+  ['mSeries', 'mLog', 'mMod'].forEach(id => $(id).setAttribute('aria-pressed', ({ mSeries: 'series', mLog: 'log', mMod: 'mod' })[id] === mode));
+  const n = cur.cells.length - 1;
+  for (let g = 1; g <= n; g++) {
+    const m = cur.cells[g], c = m.userData;
+    let col = mode === 'series' ? ramp((g - 1) / (n - 1)) : mode === 'log' ? diverge(L.dev_mV[g - 1], logMax) : rgb(c.m % 2 ? 0x7d93c4 : 0xb7c3de);
+    m.material.color.copy(col);
+    const on = hl === g;
+    m.material.emissive.set(on ? 0xd42a1a : 0x000000); m.material.emissiveIntensity = on ? 0.9 : 0;
+    m.scale.set(1, on ? 1.06 : 1, 1);
+  }
+  $('legend').innerHTML = mode === 'series' ? `Series order<i style="background:linear-gradient(90deg,#ccd9f2,#1240e0)"></i>cell 1 → cell ${n} (HV− → HV+)`
+    : mode === 'log' ? `Year-2 log, pack empty end<i style="background:linear-gradient(90deg,#d62b1a,#dde0eb,#1a59d9)"></i>${(-logMax).toFixed(1)} mV ← pack mean → +${logMax.toFixed(1)} mV`
+    : `Modules<i style="background:linear-gradient(90deg,#7d93c4 50%,#b7c3de 50%)"></i>${cur.G.numbers.modules} × ${esc(cur.G.numbers.module)}`;
+}
+
+function setDesign(id) {
+  design = id;
+  if (id !== S.winner && hl) { hl = null; S.marks.forEach((q, j) => $('mk' + j).setAttribute('aria-pressed', false)); }
+  const key = D.key_of[id], b = built[key] || buildGeo(key);
+  if (cur && cur !== b) cur.root.visible = false;
+  cur = b; b.root.visible = true;
+  b.L.modules.add(dot);
+  S.designs.forEach(d => $('d_' + d.id).setAttribute('aria-pressed', d.id === id));
+  const d = byId[id];
+  $('dlabel').innerHTML = `<b>${esc(d.id)}${d.rank ? ' · ranked #' + d.rank : ''}</b>: ${esc(d.label)}`;
+  $('oP50').textContent = d.p50.toFixed(1) + ' %'; $('oP10').textContent = d.p10.toFixed(1) + ' %';
+  $('oClaim').textContent = d.claim_rate_pct.toFixed(1) + ' %'; $('oRange').textContent = d.range_km;
+  $('oClaim').className = 'num ' + (d.claim_rate_pct > 0 ? 'fail' : 'pass');
+  const e = d.effect;
+  $('effect').textContent = e ? `vs E1: ${e.phrase} ${e.verdict} (typical ${e.p50_pp > 0 ? '+' : ''}${e.p50_pp} pp, worst 1 in 10 ${e.p10_pp > 0 ? '+' : ''}${e.p10_pp} pp${e.law_agrees ? '; the physics law agrees' : '; the physics law disagrees'}).` : (id === S.winner ? S.why : '');
+  const N = b.G.numbers, C = d.cad;
+  $('cad').innerHTML = rows([
+    ['Cells', `${N.cells} = ${d.geo.S}S × ${d.geo.P}P`], ['Modules', `${N.modules} × ${N.module}`], ['Energy · voltage', `${N.energy_kWh} kWh · ${N.nominal_V} V`],
+    ['Envelope', N.envelope_mm.join(' × ') + ' mm'], ['Cell mass (2.0 kg each, assumed)', N.cell_mass_kg_assumed + ' kg'],
+    ['Overlaps, tray fit, lid clearance, series path 1…' + d.geo.S, C.ok ? 'all pass' : C.why, C.ok ? 'pass' : 'fail']]);
+  paint(); draw(); view(curView);
+}
+
+// ---------- chart ----------
+const svg = $('chart');
+function draw() {
+  const d = byId[design], Y = d.by_year; if (!Y.length) { svg.innerHTML = ''; return; }
+  const w = svg.clientWidth || 300, h = 170, l = 34, r = 10, t = 10, bt = 24, ymin = 60, ymax = 100, xmax = Y[Y.length - 1].year;
+  const X = v => l + (w - l - r) * v / xmax, YY = v => t + (h - t - bt) * (ymax - v) / (ymax - ymin);
+  const line = k => Y.map((p, i) => (i ? 'L' : 'M') + X(p.year).toFixed(1) + ' ' + YY(p[k]).toFixed(1)).join('');
+  const ink = css('--mut'), co = '#1240e0', bad = css('--bad');
+  let s = [60, 70, 80, 90, 100].map(v => `<line x1="${l}" x2="${w - r}" y1="${YY(v)}" y2="${YY(v)}" stroke="${v === 70 ? bad : 'currentColor'}" stroke-opacity="${v === 70 ? 1 : 0.15}" ${v === 70 ? 'stroke-dasharray="4 3"' : ''}/><text x="${l - 5}" y="${YY(v) + 4}" text-anchor="end" font-size="12" fill="${ink}">${v}</text>`).join('');
+  s += [0, 2, 4, 6, 8].filter(v => v <= xmax).map(v => `<text x="${X(v)}" y="${h - 6}" text-anchor="middle" font-size="12" fill="${ink}">yr ${v}</text>`).join('');
+  s += `<path d="${line('p50')}" fill="none" stroke="${co}" stroke-width="2.5"/><path d="${line('p10')}" fill="none" stroke="${co}" stroke-width="2" stroke-dasharray="5 4"/>`;
+  const last = Y[Y.length - 1];
+  s += `<text x="${X(last.year) - 4}" y="${YY(last.p50) - 6}" text-anchor="end" font-size="12" fill="${co}">typical</text><text x="${X(last.year) - 4}" y="${YY(last.p10) + 15 > h - bt - 2 ? YY(last.p10) - 6 : YY(last.p10) + 15}" text-anchor="end" font-size="12" fill="${co}">worst 1 in 10</text><text x="${l + 4}" y="${YY(70) + 14}" font-size="12" fill="${bad}">70 % = warranty claim</text>`;
+  svg.innerHTML = s; svg.style.color = css('--ink');
+}
+const ro = new ResizeObserver(draw); ro.observe(svg);
+
+// ---------- table ----------
+const best = Math.max(...S.designs.map(d => d.p10));
+$('dtab').innerHTML = '<thead><tr><th>Design</th><th>What changes</th><th>Typical %</th><th>Worst 1 in 10 %</th><th>Claims</th><th>Envelope mm</th></tr></thead><tbody>' +
+  S.designs.map(d => `<tr class="${d.id === S.winner ? 'win' : ''}"><td>${esc(d.id)}${d.rank ? ' #' + d.rank : ''}</td><td>${esc(d.label)}</td><td>${d.p50.toFixed(1)}</td><td><span class="barc${d.p10 < 70 ? ' bad' : ''}" style="width:${Math.max(4, (d.p10 - 55) * 3)}px"></span>${d.p10.toFixed(1)}</td><td class="${d.claim_rate_pct > 0 ? 'fail' : ''}">${d.claim_rate_pct.toFixed(1)} %</td><td>${esc(d.cad.envelope_mm.join(' × '))}</td></tr>`).join('') + '</tbody>';
+
+// ---------- controls ----------
+$('dsel').innerHTML = S.designs.map(d => `<button id="d_${esc(d.id)}" aria-pressed="false">${esc(d.id)}${d.rank ? ' #' + d.rank : ''}</button>`).join('');
+S.designs.forEach(d => $('d_' + d.id).onclick = () => setDesign(d.id));
+$('mSeries').onclick = () => { mode = 'series'; paint(); };
+$('mLog').onclick = () => { mode = 'log'; paint(); };
+$('mMod').onclick = () => { mode = 'mod'; paint(); };
+S.marks.forEach((m, i) => $('mk' + i).onclick = () => {
+  hl = hl === m.group ? null : m.group;
+  S.marks.forEach((q, j) => $('mk' + j).setAttribute('aria-pressed', hl === q.group));
+  if (design !== S.winner) setDesign(S.winner); else paint();
+  if (hl) { const p = new THREE.Vector3(); cur.cells[hl].getWorldPosition(p); ctl.target.copy(p); cam.position.set(p.x - 0.45, p.y + 0.8, p.z + 0.7); ctl.update(); }
+  else view(curView);
+  stage.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+});
+const tog = (id, f) => $(id).onclick = () => { const v = f(); $(id).setAttribute('aria-pressed', v); };
+tog('bExp', () => (expT = expT ? 0 : 1, !!expT));
+tog('bLid', () => (lid = !lid));
+tog('bPath', () => (pathOn = !pathOn, dot.visible = pathOn, pathT = 0, pathOn));
+tog('bSpin', () => (spin = !spin));
+if (reduce) $('bSpin').hidden = true;
+
+let curView = 'vIso';
+function view(id) {
+  curView = id;
+  const s = cur ? Math.max(...cur.G.size) : 1.1, k = { vIso: [-0.75, 0.85, 0.95], vTop: [0, 1.55, 0.001], vFront: [-1.45, 0.25, 0] }[id];
+  cam.position.set(k[0] * s, k[1] * s, k[2] * s); ctl.target.set(0, 0, 0); ctl.update();
+  ['vIso', 'vTop', 'vFront'].forEach(v => $(v).setAttribute('aria-pressed', v === id));
+}
+['vIso', 'vTop', 'vFront'].forEach(v => $(v).onclick = () => view(v));
+
+// hover / tap a cell
+const ray = new THREE.Raycaster(), mp = new THREE.Vector2(), tip = $('tip');
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mp.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mp, cam);
+  const hit = ray.intersectObjects(cur.cells.filter(Boolean), false)[0];
+  if (!hit) { tip.style.display = 'none'; return; }
+  const c = hit.object.userData, logv = design === S.winner ? `<br>Year-2 log at empty end: ${L.dev_mV[c.g - 1] > 0 ? '+' : ''}${L.dev_mV[c.g - 1].toFixed(1)} mV vs pack mean` : '';
+  const named = S.marks.filter(m => m.group === c.g).map(m => `<br><b style="color:var(--hot)">${esc(m.why)}</b>`).join('');
+  tip.innerHTML = `<b>Cell ${c.g}</b> · module M${c.m}${cur.G.cells.length > cur.cells.length - 1 ? ' · P' + c.p : ''}<br>BMS column CV${c.g}${logv}${named}`;
+  tip.style.display = 'block';
+  tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 270) + 'px'; tip.style.top = Math.min(ev.clientY - r.top + 14, r.height - 90) + 'px';
+}
+renderer.domElement.addEventListener('pointermove', pick);
+renderer.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+
+$('load').remove();
+setDesign(S.winner);
+
+const rsz = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); });
+rsz.observe(stage);
+let last = performance.now();
+renderer.setAnimationLoop(t => {
+  const dt = Math.min(0.05, (t - last) / 1000); last = t;
+  exp += (expT - exp) * (reduce ? 1 : Math.min(1, dt * 5));
+  const Lr = cur.L;
+  Lr.plate.position.y = -0.04 * exp; Lr.modules.position.y = 0.16 * exp; Lr.bus.position.y = 0.32 * exp;
+  Lr.lid.visible = lid; Lr.lid.position.y = 0.5 * exp;
+  if (pathOn && cur.path.length > 1) {
+    pathT = (pathT + dt * (reduce ? 0 : 9)) % (cur.path.length - 1);
+    if (reduce) pathT = 0;
+    const i = Math.floor(pathT), f = pathT - i; dot.position.lerpVectors(cur.path[i], cur.path[i + 1], f);
+  }
+  if (spin) cur.root.rotation.y += dt * 0.35;
+  ctl.update(); renderer.render(scene, cam);
+});
+}
+</script>
+</body>
+</html>

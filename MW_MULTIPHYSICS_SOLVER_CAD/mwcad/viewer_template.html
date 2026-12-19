@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wind turbine rotor, MW* design</title>
+<meta name="claude:search" content="Interactive 3-D wind turbine whose rotor spins at its design speed, built from a parametric CAD blade. Drag to orbit, set wind speed and blade condition, and read power, rpm and tip speed beside it. An engineering datasheet with the design's power and thrust coefficients, trust checks and blade station table.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf8);--mut:light-dark(#4a5170,#9aa3c0);--zone:light-dark(#eef2ff,#131a30);--line:light-dark(#d5dcf5,#26304f);--co:#1240e0;--ok:light-dark(#0b7a3b,#46c37b);--bad:light-dark(#b42318,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Space Grotesk",Inter,sans-serif}
+header{background:var(--co);color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:clamp(24px,4vw,40px);line-height:1.05;font-weight:600}
+header p{margin:6px 0 0;color:#dfe6ff;max-width:70ch}
+main{max-width:1240px;margin:0 auto;padding:16px}
+.top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;height:min(72vh,680px);min-height:380px;border:1px solid var(--line);background:linear-gradient(180deg,light-dark(#5b8fd8,#070b1c) 0%,light-dark(#bcd3f2,#1b2547) 70%,light-dark(#dfe9f8,#26304f) 100%)}
+#stage canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut)}
+.views{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+button,select,input{font:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.panel{display:grid;gap:12px;align-content:start}
+.box{border:1px solid var(--line);padding:12px 14px}
+.box h2{margin:0 0 8px;font-size:17px;font-weight:600}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.big div{background:var(--zone);padding:10px}
+.big b{display:block;font:600 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif}
+.big span{color:var(--mut);font-size:13px}
+label{display:block;font-weight:500;margin-top:6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--co)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0;font-size:15px}
+.row:last-child{border:0}
+.row span:first-child{color:var(--mut)}
+.pass{color:var(--ok);font-weight:600}.fail{color:var(--bad);font-weight:600}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right}
+th:last-child,td:last-child{text-align:left}
+.scroll{overflow-x:auto}
+small{color:var(--mut);font-size:13px}
+footer{max-width:1240px;margin:0 auto;padding:8px 16px 28px;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){#play{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Wind turbine rotor</h1>
+  <p id="lede">The blade you see is the CAD loft the solver ran on. Drag to orbit, scroll to zoom.</p>
+</header>
+<main>
+  <div class="top">
+    <div id="stage"><div id="load">Loading 3-D model…</div>
+      <div class="views">
+        <button id="vIso" aria-pressed="true">Whole turbine</button><button id="vFront">Front</button><button id="vRotor">Rotor close-up</button><button id="vSide">Side</button><button id="play" aria-pressed="true">Spinning</button>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="box">
+        <h2>Running now</h2>
+        <div class="big">
+          <div><b id="oP" class="num">–</b><span>power (aero), MW</span></div>
+          <div><b id="oRpm" class="num">–</b><span>rotor speed, rpm</span></div>
+          <div><b id="oTip" class="num">–</b><span>tip speed, m/s</span></div>
+          <div><b id="oCp" class="num">–</b><span>power coefficient Cp</span></div>
+        </div>
+        <label for="wind">Wind speed: <span id="wv">8.0</span> m/s</label>
+        <input id="wind" type="range" min="3" max="11" step="0.5" value="8">
+        <label>Blade surface</label>
+        <div class="seg" id="cond"></div>
+        <small id="condNote"></small>
+      </div>
+      <div class="box"><h2>Design</h2><div id="design"></div></div>
+    </div>
+  </div>
+  <div class="grid3">
+    <div class="box"><h2>Can the model be trusted?</h2><div id="trust"></div></div>
+    <div class="box"><h2>Checked on the real solver</h2><div id="verify"></div></div>
+    <div class="box"><h2>Blade stations</h2><div class="scroll"><table id="st"></table></div></div>
+  </div>
+</main>
+<footer id="foot"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const D = /*__DATA__*/null;
+const S = D.spec, G = D.geo, $ = i => document.getElementById(i);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows = o => Object.entries(o).map(([k, v]) => `<div class="row"><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join('');
+
+$('title').textContent = S.title; $('lede').textContent = S.lede;
+$('design').innerHTML = rows(S.design);
+$('trust').innerHTML = rows(S.trust.rows) + `<p class="${S.trust.trusted ? 'pass' : 'fail'}">${esc(S.trust.verdict)}</p>`;
+$('verify').innerHTML = rows(S.verify);
+$('st').innerHTML = '<tr><th>r m</th><th>chord mm</th><th>twist °</th><th>airfoil</th></tr>' +
+  S.stations.map(s => `<tr><td>${esc(s[0])}</td><td>${esc(s[1])}</td><td>${esc(s[2])}</td><td>${esc(s[3])}</td></tr>`).join('');
+$('foot').textContent = S.footer;
+
+let cond = 0;
+$('cond').innerHTML = S.conditions.map((c, i) => `<button id="c${i}" aria-pressed="${i === 0}">${esc(c.label)}</button>`).join('');
+S.conditions.forEach((c, i) => $('c' + i).onclick = () => { cond = i; S.conditions.forEach((_, j) => $('c' + j).setAttribute('aria-pressed', j === i)); upd(); });
+
+const RHO = 1.225, R = G.R, TSR = S.tsr;
+let omega = 0;
+function upd() {
+  const v = +$('wind').value, c = S.conditions[cond];
+  const P = c.Cp * 0.5 * RHO * Math.PI * R * R * v ** 3 / 1e6;
+  omega = TSR * v / R;
+  $('wv').textContent = v.toFixed(1);
+  $('oP').textContent = P.toFixed(2);
+  $('oRpm').textContent = (omega * 60 / (2 * Math.PI)).toFixed(1);
+  $('oTip').textContent = (omega * R).toFixed(0);
+  $('oCp').textContent = c.Cp.toFixed(3);
+  $('condNote').textContent = c.note;
+}
+$('wind').oninput = upd; upd();
+
+// ---- 3-D ----
+const stage = $('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+scene.fog = new THREE.Fog(dark ? 0x1b2547 : 0xcfdcf2, 10 * R, 30 * R);
+const cam = new THREE.PerspectiveCamera(35, 1, R / 50, 40 * R);
+const ctl = new THREE.OrbitControls(cam, renderer.domElement);
+ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xdfe8ff, dark ? 0x101528 : 0x56624f, dark ? 0.45 : 0.55));
+const sun = new THREE.DirectionalLight(0xfff6e8, dark ? 0.7 : 1.1); sun.position.set(-3 * R, 4 * R, 2.5 * R); scene.add(sun);
+
+const b64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
+const mat = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide });
+function group(list, color) {
+  const g = new THREE.Group();
+  for (const m of list) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(b64(m.pos, Float32Array), 3));
+    geo.setIndex(new THREE.BufferAttribute(b64(m.idx, Uint32Array), 1));
+    geo.computeVertexNormals();
+    g.add(new THREE.Mesh(geo, mat(color)));
+  }
+  return g;
+}
+const rotor = group(D.meshes.rotor, 0xeef1f7);
+scene.add(rotor, group(D.meshes.nacelle, 0xdfe4ee), group(D.meshes.tower, 0xc9d0dc));
+const ground = new THREE.Mesh(new THREE.CircleGeometry(12 * R, 64), new THREE.MeshStandardMaterial({ color: dark ? 0x1a2236 : 0x7d9468, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.position.y = -G.hub_h; scene.add(ground);
+$('load').remove();
+
+const Hh = G.hub_h, F = (Hh + R) * 2.3;
+const views = { vIso: [[-0.55 * F, 0.05 * F - 0.45 * Hh, 0.85 * F], [0, -0.45 * Hh, 0]], vFront: [[0, 0, 4.2 * R], [0, 0, 0]], vRotor: [[-1.1 * R, 0.25 * R, 1.6 * R], [0, 0, 0]], vSide: [[F, -0.45 * Hh, 0.05 * F], [0, -0.45 * Hh, 0]] };
+function view(id) { const [p, t] = views[id]; cam.position.set(p[0], p[1], p[2]); ctl.target.set(t[0], t[1], t[2]); ctl.update(); for (const k in views) $(k).setAttribute('aria-pressed', k === id); }
+for (const k in views) $(k).onclick = () => view(k);
+view('vIso');
+
+let spin = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('play').setAttribute('aria-pressed', spin); $('play').textContent = spin ? 'Spinning' : 'Spin';
+$('play').onclick = () => { spin = !spin; $('play').setAttribute('aria-pressed', spin); $('play').textContent = spin ? 'Spinning' : 'Spin'; };
+
+const ro = new ResizeObserver(() => { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); });
+ro.observe(stage);
+let last = performance.now();
+renderer.setAnimationLoop(t => { const dt = (t - last) / 1000; last = t; if (spin) rotor.rotation.z -= omega * dt; ctl.update(); renderer.render(scene, cam); });
+}
+</script>
+</body>
+</html>

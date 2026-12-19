@@ -1,0 +1,155 @@
+{
+ "title": "A 126 m rotor, drawn in CAD and spun at its design speed",
+ "lede": "The blade you see is the same loft the NREL CCBlade solver ran on: same stations, same airfoils. Drag to orbit, scroll to zoom, change the wind.",
+ "tsr": 7.55,
+ "design": {
+  "Rotor diameter": "126.0 m",
+  "Blades": "3, NREL 5 MW airfoil family",
+  "Design tip-speed ratio": "7.55",
+  "Chord vs optimum rotor": "0.62 x",
+  "Planform exponent": "0.85",
+  "Max chord": "4.61 m",
+  "Aero power at 11.4 m/s (clean)": "5.20 MW"
+ },
+ "trust": {
+  "rows": {
+   "Hidden blade drag recovered": "1.567 vs 1.499 true (in band)",
+   "Cp level error": "2.09 % (bar 5 %)",
+   "Cp 2-sigma coverage": "0.20 (bar 0.80)",
+   "Lever ratio share": "0.77 (bar 0.80)",
+   "Rank correlation": "0.889 (bar 0.90)",
+   "CT gates": "all pass"
+  },
+  "trusted": false,
+  "verdict": "Not trusted yet: the model's uncertainty band on Cp is too narrow. Numbers on this page come straight from the solver, not from MW*."
+ },
+ "verify": {
+  "Solver": "CCBlade (NREL), passes NREL 5 MW reference test",
+  "Cp clean / worn / eroded": "0.4594 / 0.4419 / 0.4242",
+  "CT clean / eroded": "0.6819 / 0.6854",
+  "Energy lost to erosion (x2 drag)": "7.7 %",
+  "CAD validity gate": "40 / 40 designs build"
+ },
+ "stations": [
+  [
+   "2.9",
+   "3542",
+   "13.45",
+   "Cylinder1"
+  ],
+  [
+   "5.6",
+   "3542",
+   "13.45",
+   "Cylinder1"
+  ],
+  [
+   "8.3",
+   "3542",
+   "13.45",
+   "Cylinder2"
+  ],
+  [
+   "11.8",
+   "4047",
+   "13.45",
+   "DU40"
+  ],
+  [
+   "15.8",
+   "4614",
+   "13.34",
+   "DU35"
+  ],
+  [
+   "19.9",
+   "3794",
+   "9.58",
+   "DU35"
+  ],
+  [
+   "24.1",
+   "3237",
+   "7.02",
+   "DU30"
+  ],
+  [
+   "28.1",
+   "2832",
+   "5.18",
+   "DU25"
+  ],
+  [
+   "32.2",
+   "2523",
+   "3.79",
+   "DU25"
+  ],
+  [
+   "36.4",
+   "2279",
+   "2.70",
+   "DU21"
+  ],
+  [
+   "40.5",
+   "2081",
+   "1.83",
+   "DU21"
+  ],
+  [
+   "44.5",
+   "1917",
+   "1.12",
+   "NACA64"
+  ],
+  [
+   "48.6",
+   "1779",
+   "0.52",
+   "NACA64"
+  ],
+  [
+   "52.8",
+   "1660",
+   "0.02",
+   "NACA64"
+  ],
+  [
+   "56.2",
+   "1574",
+   "-0.34",
+   "NACA64"
+  ],
+  [
+   "58.9",
+   "1512",
+   "-0.60",
+   "NACA64"
+  ],
+  [
+   "61.6",
+   "1455",
+   "-0.84",
+   "NACA64"
+  ]
+ ],
+ "footer": "MW* Multiphysics Solver + CAD. Geometry: build123d. Aerodynamics: CCBlade (NREL, Apache-2.0). Power shown is aerodynamic, region 2 (below rated), Cp from the solver at each blade condition. *MW = Modak\u2013Walawalkar",
+ "conditions": [
+  {
+   "label": "Clean",
+   "Cp": 0.45942897453475096,
+   "note": "New blade: airfoil drag as tabulated (CCBlade)."
+  },
+  {
+   "label": "Worn (x1.5 drag)",
+   "Cp": 0.44186306328387726,
+   "note": "Soiled or lightly eroded leading edge (CCBlade)."
+  },
+  {
+   "label": "Eroded (x2 drag)",
+   "Cp": 0.42415790880821214,
+   "note": "Heavily eroded leading edge (CCBlade)."
+  }
+ ]
+}

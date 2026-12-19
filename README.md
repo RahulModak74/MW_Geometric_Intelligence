@@ -9,6 +9,14 @@
 
 *\*MW = Modak–Walawalkar framework (Rahul Modak and Dr Rahul Walawalkar).*
 
+## 🛠️ New: MW\* Multiphysics Solver + CAD, open
+
+**[MW_MULTIPHYSICS_SOLVER_CAD](MW_MULTIPHYSICS_SOLVER_CAD/)**: a COMSOL-style workbench where an open CAD is the front end,
+an open solver makes the trusted data, and MW\* learns the design space in between (Regime 2). Prebuilt: a **wind-turbine
+rotor** (build123d CAD + NREL CCBlade data, spinning 3-D view) and an **EV battery pack** (build123d CAD + PyBaMM-trained
+cells, explode / lid / current path in 3-D). Plus the map of
+**[49 open CAD, FEA, CAM and PLM tools and how each plugs into MW\*](MW_MULTIPHYSICS_SOLVER_CAD/docs/Open_CAD_and_Solvers_for_MW.pdf)**.
+
 🤖 **Using an AI agent?** Point it at **[AGENT.md](AGENT.md)** and give it your problem. An agent can run the workflow end to end for an acceptable solution; human tweaking makes it much sharper.
 
 **Formal Theory of the Modak-Walawalkar Framework as Geometric Intelligence**

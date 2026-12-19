@@ -1,0 +1,96 @@
+{
+ "id": "u_wind_rotor_ccblade_data",
+ "title": "Wind rotor (CCBlade data)",
+ "created": "2026-12-19 09:17:42",
+ "dials": [
+  "lam_d",
+  "c_scale",
+  "p_exp",
+  "tsr_ratio",
+  "cd_mult"
+ ],
+ "outputs": [
+  "Cp",
+  "CT"
+ ],
+ "n_rows": 400,
+ "ranges": {
+  "lam_d": [
+   6.00076,
+   9.99801
+  ],
+  "c_scale": [
+   0.50013,
+   1.09833
+  ],
+  "p_exp": [
+   0.60176,
+   0.99856
+  ],
+  "tsr_ratio": [
+   0.85112,
+   1.1491
+  ],
+  "cd_mult": [
+   1.0003,
+   1.9965
+  ],
+  "Cp": [
+   0.257829,
+   0.480285
+  ],
+  "CT": [
+   0.427555,
+   1.228006
+  ]
+ },
+ "interfaces": [
+  {
+   "key": "rotor_aerodynamics",
+   "label": "Rotor aerodynamics",
+   "features": [
+    "lam_d",
+    "tsr_ratio",
+    "cd_mult",
+    "Cp",
+    "CT"
+   ],
+   "source": "CCBlade (NREL, Apache-2.0)",
+   "icon": "bolt",
+   "priors": [
+    {
+     "key": "betz_limit",
+     "label": "Betz limit",
+     "equation": "Cp <= 0.5926",
+     "tolerance": 0.0017280399585635935,
+     "why": "No rotor extracts more than 16/27 of the wind's power (Betz 1920).",
+     "kind": "bound",
+     "enabled": true,
+     "uses": [
+      "Cp"
+     ]
+    },
+    {
+     "key": "power_below_thrust",
+     "label": "Power below thrust",
+     "equation": "Cp <= CT",
+     "tolerance": 0.007810634326173543,
+     "why": "Power coefficient = CT (1 - a) - losses, so Cp never exceeds CT (actuator disc).",
+     "kind": "bound",
+     "enabled": true,
+     "uses": [
+      "CT",
+      "Cp"
+     ]
+    }
+   ]
+  }
+ ],
+ "couplings": [],
+ "manifold": {
+  "latent_dim": 6,
+  "epochs": 300,
+  "hidden": 64
+ },
+ "updated": "2026-12-19 09:17:42"
+}

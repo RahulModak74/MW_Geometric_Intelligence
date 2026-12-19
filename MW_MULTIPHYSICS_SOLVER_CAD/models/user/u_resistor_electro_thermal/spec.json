@@ -1,0 +1,126 @@
+{
+ "id": "u_resistor_electro_thermal",
+ "title": "Resistor electro-thermal",
+ "created": "2026-11-29 16:46:21",
+ "dials": [
+  "current_a",
+  "resistance_ohm"
+ ],
+ "outputs": [
+  "voltage_v",
+  "power_w",
+  "temp_rise_c"
+ ],
+ "n_rows": 1500,
+ "ranges": {
+  "current_a": [
+   1.0070119465510805,
+   9.998227254566784
+  ],
+  "resistance_ohm": [
+   0.5002616174854283,
+   1.9976011713201247
+  ],
+  "voltage_v": [
+   0.5748759897161323,
+   19.345947801497765
+  ],
+  "power_w": [
+   0.4511686299327945,
+   192.0327008633353
+  ],
+  "temp_rise_c": [
+   -0.3445165645109724,
+   19.071018211648283
+  ]
+ },
+ "interfaces": [
+  {
+   "key": "electric_currents",
+   "label": "Electric currents",
+   "features": [
+    "current_a",
+    "resistance_ohm",
+    "voltage_v",
+    "power_w"
+   ],
+   "source": "imported data",
+   "icon": "bolt",
+   "priors": [
+    {
+     "key": "ohm_s_law",
+     "label": "Ohm's law",
+     "equation": "voltage_v = current_a * resistance_ohm",
+     "tolerance": 0.20998277775448404,
+     "why": "",
+     "kind": "law",
+     "enabled": true,
+     "uses": [
+      "current_a",
+      "resistance_ohm",
+      "voltage_v"
+     ]
+    },
+    {
+     "key": "electrical_power",
+     "label": "Electrical power",
+     "equation": "power_w = voltage_v * current_a",
+     "tolerance": 2.096515663152822,
+     "why": "",
+     "kind": "law",
+     "enabled": true,
+     "uses": [
+      "current_a",
+      "power_w",
+      "voltage_v"
+     ]
+    }
+   ]
+  },
+  {
+   "key": "heat_transfer",
+   "label": "Heat transfer",
+   "features": [
+    "power_w",
+    "temp_rise_c"
+   ],
+   "source": "imported data",
+   "icon": "flame",
+   "priors": [
+    {
+     "key": "heating_is_non_negative",
+     "label": "Heating is non-negative",
+     "equation": "temp_rise_c >= 0",
+     "tolerance": 0.20970387507774563,
+     "why": "",
+     "kind": "bound",
+     "enabled": true,
+     "uses": [
+      "temp_rise_c"
+     ]
+    }
+   ]
+  }
+ ],
+ "couplings": [
+  {
+   "key": "joule_heating",
+   "label": "Joule heating",
+   "equation": "temp_rise_c = 0.1 * power_w",
+   "tolerance": 2.096515663152822,
+   "why": "",
+   "kind": "coupling",
+   "enabled": true,
+   "uses": [
+    "power_w",
+    "temp_rise_c"
+   ]
+  }
+ ],
+ "manifold": {
+  "latent_dim": 3,
+  "hidden": 64,
+  "epochs": 150
+ },
+ "updated": "2026-11-29 16:53:50"
+}

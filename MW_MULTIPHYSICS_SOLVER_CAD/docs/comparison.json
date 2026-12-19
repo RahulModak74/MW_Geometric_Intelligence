@@ -1,0 +1,179 @@
+{
+ "title": "MW Multiphysics vs COMSOL vs Ansys",
+ "note": "COMSOL and Ansys columns describe product fit as commonly positioned. MW column states what is measured in this repo or the MW book (Edition 2), with its status.",
+ "statuses": {
+  "proven": "Measured against a trusted solver on held-out data, in production or published",
+  "demonstrated": "Runs end to end in this repo with a held-out test",
+  "planned": "Same recipe applies; not built yet",
+  "no mesh, by design": "MW never meshes: the Riemannian manifold replaces cells, tangents and connections"
+ },
+ "rows": [
+  {
+   "area": "Strongly coupled multiphysics",
+   "comsol": "Very strong when custom coupling matters",
+   "ansys": "Strong when a supported coupled workflow exists",
+   "mw": "Coupling is a prior on ONE joint manifold: no interface terms, no shared mesh, no time-step reconciliation. Electro-thermal cell vs PyBaMM's coupled solve: 2.3 mV / 0.57 K on held-out cases, energy-balance residual 0.089 W (0.150 W without priors). GR + QM: Einstein trace 1.3%.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Electrochemistry and batteries",
+   "comsol": "Strong (Battery Design module, P2D / DFN)",
+   "ansys": "Possible (Fluent battery models, Twin Builder)",
+   "mw": "MW DFN engine beat a fitted PyBaMM DFN on held-out cells: 3.12 vs 3.90 points (HUST, 40 cells), 1.43 vs 2.33 (Sandia, 10 cells); 2.3 ms vs 15.9 s per forecast. Offered as a service.",
+   "status": "proven"
+  },
+  {
+   "area": "Heat transfer",
+   "comsol": "Strong, especially when coupled to EM, fluids or structures",
+   "ansys": "Strong across Mechanical, Fluent and other tools",
+   "mw": "Lumped heat coupled to electrochemistry by the Bernardi energy balance: 0.57 K on held-out solves; with only 40 solver runs the priors cut temperature error from 0.93 K to 0.69 K. Spatial temperature fields are the next frontier.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Electronic structure, DFT, quantum",
+   "comsol": "Outside scope (continuum physics)",
+   "ansys": "Outside core scope",
+   "mw": "Kohn-Sham surrogate 36.8 meV vs DFT at 0.2 ms; Na-ion site screening 0.243 eV with 97% honest error bars, 20,000 configs in 0.13 s; sparse Hilbert space: 1000-qubit QFT in 32 kB.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Gravitation (GR + QM)",
+   "comsol": "Outside scope",
+   "ansys": "Outside scope",
+   "mw": "One 20-D manifold holds both theories; Einstein-form field equations read back off it (Gauss 1.2e-8, Bianchi 7.6e-13); Kerr ISCO within 0.12% over 39 spins.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "CFD",
+   "comsol": "Useful for coupled and research-scale fluid models",
+   "ansys": "Strong (Fluent, CFX) for industrial CFD",
+   "mw": "Validator today: MW distance rises 1x to 5x+ with coarse-solver error and names the cause (numerical viscosity). Rotor power manifold with the Betz law (0.00% violations). Fluent / OpenFOAM runs are the natural data source.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Structural mechanics",
+   "comsol": "Good, especially with coupling needs",
+   "ansys": "Strong (Mechanical) for product workflows",
+   "mw": "Recipe ready: force balance and stress below yield as priors, solver runs (FEniCS, Code_Aster, Mechanical) as trusted data.",
+   "status": "planned"
+  },
+  {
+   "area": "Electromagnetics",
+   "comsol": "Strong through AC/DC, RF and Wave Optics modules",
+   "ansys": "Strong (Maxwell, HFSS, electronics tools)",
+   "mw": "Recipe ready: Maxwell relations as priors on one joint manifold; open data sources: openEMS, Meep, FEMM, scikit-fem (see docs/Open_CAD_and_Solvers_for_MW.pdf).",
+   "status": "planned"
+  },
+  {
+   "area": "MEMS and microfluidics",
+   "comsol": "Often a strong COMSOL use case",
+   "ansys": "Possible depending on physics",
+   "mw": "Planned: electro-mechanical and flow-structure couplings are the same joint-manifold pattern at smaller scale.",
+   "status": "planned"
+  },
+  {
+   "area": "Inverse problems and parameter estimation",
+   "comsol": "Optimization Module around repeated solves",
+   "ansys": "optiSLang around repeated solves",
+   "mw": "The same manifold answers backwards with no new model: hidden cooling coefficient from V and T logs, MAE 2.5 W/m2K (11.7 for guessing the average) in ~11 ms per log.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Uncertainty quantification",
+   "comsol": "Uncertainty Quantification Module (many solves)",
+   "ansys": "optiSLang",
+   "mw": "Built in: Bayesian posterior per answer. Na-ion: the 2-sigma band holds the DFT answer 97% of the time (target 95%).",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Surrogate models",
+   "comsol": "Surrogate model training (DNN, Gaussian process) from solver runs",
+   "ansys": "Reduced-order models (Twin Builder, optiSLang)",
+   "mw": "More than a surrogate: laws as priors, a distance that says when an input is off the map, per-law residuals that name what failed, and inverse queries from the same object.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Physical-consistency and tamper checks",
+   "comsol": "Not a product feature",
+   "ansys": "Not a product feature",
+   "mw": "Forged electro-thermal logs (voltage from one run, temperature from its look-alike): MW distance AUC 0.87, coupling prior 0.84, where electrochemistry-only and heat-only checks are blind (0.50).",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Speed per answer and hardware",
+   "comsol": "Per-case solve; GPU acceleration and HPC / cloud",
+   "ansys": "Per-case solve; HPC and GPU solvers",
+   "mw": "One-time training on a laptop, then microseconds to milliseconds per answer on a CPU: 0.09 ms vs 1.7 s for the coupled PyBaMM solve (~19,000x).",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Geometry, CAD and meshing",
+   "comsol": "Strong: CAD import, Design Module, meshing",
+   "ansys": "Strong: SpaceClaim, Discovery, meshing",
+   "mw": "MW never meshes: the learned manifold replaces the mesh. CAD is the front end: parametric build123d models (prebuilt: wind-turbine rotor, EV battery pack) give STEP, an A3 drawing and a 3-D viewer from the SAME function the open solver runs on. Any of 49 open CAD / FEA / CAM tools can plug in (docs/Open_CAD_and_Solvers_for_MW.pdf).",
+   "status": "no mesh, by design"
+  },
+  {
+   "area": "Application deployment",
+   "comsol": "Application Builder, COMSOL Server, COMSOL Compiler",
+   "ansys": "Enterprise workflow tools and product-specific deployment",
+   "mw": "Compiler equivalent: the exported Pyro manifold (one .pt plus a small reader) runs on any CPU or edge box. Server equivalent: the app server pattern already running our battery service.",
+   "status": "demonstrated"
+  },
+  {
+   "area": "Enterprise simulation governance",
+   "comsol": "Model Manager helps organise models",
+   "ansys": "Ansys ecosystem strong in large standardised teams",
+   "mw": "Every model ships with its held-out tests, prior-violation counts and prior ablation (book Chapter 11 acceptance tests).",
+   "status": "planned"
+  }
+ ],
+ "verdict": {
+  "template": "COMSOL",
+  "why": "COMSOL sells one platform where the user writes physics, couples it and deploys apps: Model Builder, Application Builder, Compiler, Server. That is MW's shape: physics as priors, coupling as a joint manifold, the trained manifold as the deployable app.",
+  "ansys_role": "Ansys is a portfolio of best-in-class single-physics solvers. MW sits on top of it rather than competing product by product: Fluent, Mechanical and HFSS runs (like PyBaMM and PySCF here) are the trusted data that teach the manifold."
+ },
+ "mapping": [
+  [
+   "Model Builder",
+   "Model Builder: physics interfaces, priors, couplings, manifold, studies"
+  ],
+  [
+   "Physics interface (PDE)",
+   "Physics interface (Bayesian priors on its features)"
+  ],
+  [
+   "Multiphysics coupling node",
+   "Coupling prior on the joint manifold"
+  ],
+  [
+   "Mesh",
+   "Manifold (latent dimension replaces element count)"
+  ],
+  [
+   "Study / solver",
+   "Study: trusted data from a vertical solver, train once, held-out test"
+  ],
+  [
+   "Results",
+   "Results: read the manifold, forward or inverse, with distance and per-law residuals"
+  ],
+  [
+   "Surrogate Models",
+   "The manifold itself, plus priors, distance and geometry"
+  ],
+  [
+   "COMSOL Compiler",
+   "Exported Pyro manifold (.pt + reader), CPU / edge"
+  ],
+  [
+   "COMSOL Server",
+   "MW app server (FastAPI), same pattern as the battery service"
+  ],
+  [
+   "Add-on modules",
+   "Vertical solvers as data sources: PyBaMM, PySCF, mwqc, Fluent, FEniCS..."
+  ]
+ ],
+ "framing": "MW is a generational upgrade over the whole discretise-and-step family, not over FEM only: finite elements (COMSOL, Ansys Mechanical), finite volumes (Fluent, OpenFOAM, PyBaMM), spectral methods (Dedalus), and basis sets and grids (PySCF, Quantum ESPRESSO). All of them approximate the solution cell by cell and step by step (the rectangle method); MW learns the manifold of valid states once, with the laws as priors, and reads answers off it (the integral). Those solvers stay as the trusted data that teaches the manifold."
+}

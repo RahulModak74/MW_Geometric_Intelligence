@@ -1,0 +1,1084 @@
+{
+ "title": "EV battery pack E5: 96S1P, liquid cooling, charge to 100 %, DC 25 kW",
+ "lede": "The pack you see is the CAD layout the drawing and STEP file come from. Cell numbers are BMS series groups, so a year-2 BMS log read by MW* battery analytics lands on the right cell.",
+ "model": "MW* 100 Ah LFP cell model (trained on PyBaMM data)",
+ "engine": "MW* battery analytics",
+ "winner": "E5",
+ "why": "within 0.5 pp of R1 (a tie) and cheaper or easier for the customer",
+ "designs": [
+  {
+   "id": "E5",
+   "title": "Fast-charge more gently",
+   "label": "96S1P, liquid cooling, charge to 100 %, DC 25 kW",
+   "geo": {
+    "S": 96,
+    "P": 1,
+    "cooling": "liquid"
+   },
+   "rank": 1,
+   "claim_rate_pct": 0.0,
+   "p10": 82.02,
+   "p50": 87.45,
+   "range_km": 208,
+   "pack_kwh": 30.72,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 97.05,
+     "p50": 98.62
+    },
+    {
+     "year": 1.0,
+     "p10": 93.86,
+     "p50": 97.48
+    },
+    {
+     "year": 1.5,
+     "p10": 91.33,
+     "p50": 96.36
+    },
+    {
+     "year": 2.0,
+     "p10": 89.9,
+     "p50": 95.0
+    },
+    {
+     "year": 2.5,
+     "p10": 88.68,
+     "p50": 93.52
+    },
+    {
+     "year": 3.0,
+     "p10": 87.53,
+     "p50": 92.05
+    },
+    {
+     "year": 3.5,
+     "p10": 86.56,
+     "p50": 90.99
+    },
+    {
+     "year": 4.0,
+     "p10": 85.83,
+     "p50": 90.3
+    },
+    {
+     "year": 4.5,
+     "p10": 85.11,
+     "p50": 89.49
+    },
+    {
+     "year": 5.0,
+     "p10": 84.55,
+     "p50": 88.93
+    },
+    {
+     "year": 5.5,
+     "p10": 84.09,
+     "p50": 88.34
+    },
+    {
+     "year": 6.0,
+     "p10": 83.67,
+     "p50": 87.89
+    },
+    {
+     "year": 6.5,
+     "p10": 83.16,
+     "p50": 87.54
+    },
+    {
+     "year": 7.0,
+     "p10": 82.58,
+     "p50": 87.45
+    },
+    {
+     "year": 7.5,
+     "p10": 81.65,
+     "p50": 87.45
+    },
+    {
+     "year": 8.0,
+     "p10": 80.95,
+     "p50": 87.39
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 96,
+    "modules": 8,
+    "module": "12S1P",
+    "nominal_V": 307.2,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 30.72,
+    "envelope_mm": [
+     1105,
+     622,
+     267
+    ],
+    "envelope_L": 183.5,
+    "cell_mass_kg_assumed": 192.0,
+    "cell_Wh_per_L_of_envelope": 167
+   },
+   "effect": {
+    "phrase": "DC fast charge capped at 25 kW instead of 50 kW",
+    "verdict": "helps",
+    "p50_pp": 0.3,
+    "p10_pp": 1.14,
+    "claim_pp": 0.0,
+    "law_agrees": true
+   }
+  },
+  {
+   "id": "R1",
+   "title": "E5 pushed: DC fast charge capped at 15 kW instead of 50 kW",
+   "label": "96S1P, liquid cooling, charge to 100 %, DC 15 kW",
+   "geo": {
+    "S": 96,
+    "P": 1,
+    "cooling": "liquid"
+   },
+   "rank": 2,
+   "claim_rate_pct": 0.0,
+   "p10": 82.48,
+   "p50": 87.56,
+   "range_km": 208,
+   "pack_kwh": 30.72,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 97.05,
+     "p50": 98.62
+    },
+    {
+     "year": 1.0,
+     "p10": 93.93,
+     "p50": 97.49
+    },
+    {
+     "year": 1.5,
+     "p10": 91.6,
+     "p50": 96.43
+    },
+    {
+     "year": 2.0,
+     "p10": 90.29,
+     "p50": 95.1
+    },
+    {
+     "year": 2.5,
+     "p10": 89.09,
+     "p50": 93.65
+    },
+    {
+     "year": 3.0,
+     "p10": 87.91,
+     "p50": 92.17
+    },
+    {
+     "year": 3.5,
+     "p10": 86.97,
+     "p50": 91.09
+    },
+    {
+     "year": 4.0,
+     "p10": 86.23,
+     "p50": 90.37
+    },
+    {
+     "year": 4.5,
+     "p10": 85.52,
+     "p50": 89.58
+    },
+    {
+     "year": 5.0,
+     "p10": 84.95,
+     "p50": 89.02
+    },
+    {
+     "year": 5.5,
+     "p10": 84.49,
+     "p50": 88.42
+    },
+    {
+     "year": 6.0,
+     "p10": 84.05,
+     "p50": 87.95
+    },
+    {
+     "year": 6.5,
+     "p10": 83.53,
+     "p50": 87.62
+    },
+    {
+     "year": 7.0,
+     "p10": 83.01,
+     "p50": 87.56
+    },
+    {
+     "year": 7.5,
+     "p10": 82.12,
+     "p50": 87.56
+    },
+    {
+     "year": 8.0,
+     "p10": 81.39,
+     "p50": 87.5
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 96,
+    "modules": 8,
+    "module": "12S1P",
+    "nominal_V": 307.2,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 30.72,
+    "envelope_mm": [
+     1105,
+     622,
+     267
+    ],
+    "envelope_L": 183.5,
+    "cell_mass_kg_assumed": 192.0,
+    "cell_Wh_per_L_of_envelope": 167
+   },
+   "effect": null
+  },
+  {
+   "id": "R2",
+   "title": "E5 pushed: DC fast charge capped at 35 kW instead of 50 kW",
+   "label": "96S1P, liquid cooling, charge to 100 %, DC 35 kW",
+   "geo": {
+    "S": 96,
+    "P": 1,
+    "cooling": "liquid"
+   },
+   "rank": 3,
+   "claim_rate_pct": 0.0,
+   "p10": 81.56,
+   "p50": 87.33,
+   "range_km": 208,
+   "pack_kwh": 30.72,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 97.06,
+     "p50": 98.61
+    },
+    {
+     "year": 1.0,
+     "p10": 93.79,
+     "p50": 97.47
+    },
+    {
+     "year": 1.5,
+     "p10": 91.08,
+     "p50": 96.3
+    },
+    {
+     "year": 2.0,
+     "p10": 89.52,
+     "p50": 94.88
+    },
+    {
+     "year": 2.5,
+     "p10": 88.25,
+     "p50": 93.37
+    },
+    {
+     "year": 3.0,
+     "p10": 87.11,
+     "p50": 91.92
+    },
+    {
+     "year": 3.5,
+     "p10": 86.13,
+     "p50": 90.89
+    },
+    {
+     "year": 4.0,
+     "p10": 85.4,
+     "p50": 90.2
+    },
+    {
+     "year": 4.5,
+     "p10": 84.69,
+     "p50": 89.39
+    },
+    {
+     "year": 5.0,
+     "p10": 84.12,
+     "p50": 88.83
+    },
+    {
+     "year": 5.5,
+     "p10": 83.68,
+     "p50": 88.27
+    },
+    {
+     "year": 6.0,
+     "p10": 83.27,
+     "p50": 87.83
+    },
+    {
+     "year": 6.5,
+     "p10": 82.78,
+     "p50": 87.47
+    },
+    {
+     "year": 7.0,
+     "p10": 82.13,
+     "p50": 87.33
+    },
+    {
+     "year": 7.5,
+     "p10": 81.2,
+     "p50": 87.33
+    },
+    {
+     "year": 8.0,
+     "p10": 80.46,
+     "p50": 87.3
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 96,
+    "modules": 8,
+    "module": "12S1P",
+    "nominal_V": 307.2,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 30.72,
+    "envelope_mm": [
+     1105,
+     622,
+     267
+    ],
+    "envelope_L": 183.5,
+    "cell_mass_kg_assumed": 192.0,
+    "cell_Wh_per_L_of_envelope": 167
+   },
+   "effect": null
+  },
+  {
+   "id": "E1",
+   "title": "The baseline",
+   "label": "96S1P, liquid cooling, charge to 100 %, DC 50 kW",
+   "geo": {
+    "S": 96,
+    "P": 1,
+    "cooling": "liquid"
+   },
+   "rank": null,
+   "claim_rate_pct": 0.0,
+   "p10": 80.88,
+   "p50": 87.15,
+   "range_km": 208,
+   "pack_kwh": 30.72,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 97.07,
+     "p50": 98.6
+    },
+    {
+     "year": 1.0,
+     "p10": 93.76,
+     "p50": 97.46
+    },
+    {
+     "year": 1.5,
+     "p10": 90.7,
+     "p50": 96.17
+    },
+    {
+     "year": 2.0,
+     "p10": 88.91,
+     "p50": 94.7
+    },
+    {
+     "year": 2.5,
+     "p10": 87.58,
+     "p50": 93.18
+    },
+    {
+     "year": 3.0,
+     "p10": 86.42,
+     "p50": 91.74
+    },
+    {
+     "year": 3.5,
+     "p10": 85.41,
+     "p50": 90.73
+    },
+    {
+     "year": 4.0,
+     "p10": 84.75,
+     "p50": 90.07
+    },
+    {
+     "year": 4.5,
+     "p10": 84.08,
+     "p50": 89.25
+    },
+    {
+     "year": 5.0,
+     "p10": 83.46,
+     "p50": 88.68
+    },
+    {
+     "year": 5.5,
+     "p10": 83.03,
+     "p50": 88.15
+    },
+    {
+     "year": 6.0,
+     "p10": 82.67,
+     "p50": 87.73
+    },
+    {
+     "year": 6.5,
+     "p10": 82.16,
+     "p50": 87.35
+    },
+    {
+     "year": 7.0,
+     "p10": 81.43,
+     "p50": 87.22
+    },
+    {
+     "year": 7.5,
+     "p10": 80.49,
+     "p50": 87.14
+    },
+    {
+     "year": 8.0,
+     "p10": 79.71,
+     "p50": 87.14
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 96,
+    "modules": 8,
+    "module": "12S1P",
+    "nominal_V": 307.2,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 30.72,
+    "envelope_mm": [
+     1105,
+     622,
+     267
+    ],
+    "envelope_L": 183.5,
+    "cell_mass_kg_assumed": 192.0,
+    "cell_Wh_per_L_of_envelope": 167
+   },
+   "effect": null
+  },
+  {
+   "id": "E2",
+   "title": "Save the cooling system",
+   "label": "96S1P, air cooling, charge to 100 %, DC 50 kW",
+   "geo": {
+    "S": 96,
+    "P": 1,
+    "cooling": "air"
+   },
+   "rank": null,
+   "claim_rate_pct": 32.3,
+   "p10": 61.98,
+   "p50": 84.86,
+   "range_km": 208,
+   "pack_kwh": 30.72,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 96.56,
+     "p50": 98.32
+    },
+    {
+     "year": 1.0,
+     "p10": 92.47,
+     "p50": 96.62
+    },
+    {
+     "year": 1.5,
+     "p10": 87.61,
+     "p50": 95.38
+    },
+    {
+     "year": 2.0,
+     "p10": 82.49,
+     "p50": 94.55
+    },
+    {
+     "year": 2.5,
+     "p10": 78.22,
+     "p50": 93.38
+    },
+    {
+     "year": 3.0,
+     "p10": 74.41,
+     "p50": 91.98
+    },
+    {
+     "year": 3.5,
+     "p10": 71.35,
+     "p50": 90.69
+    },
+    {
+     "year": 4.0,
+     "p10": 68.37,
+     "p50": 89.48
+    },
+    {
+     "year": 4.5,
+     "p10": 66.33,
+     "p50": 88.43
+    },
+    {
+     "year": 5.0,
+     "p10": 65.53,
+     "p50": 87.57
+    },
+    {
+     "year": 5.5,
+     "p10": 64.96,
+     "p50": 86.93
+    },
+    {
+     "year": 6.0,
+     "p10": 64.25,
+     "p50": 86.01
+    },
+    {
+     "year": 6.5,
+     "p10": 63.5,
+     "p50": 85.09
+    },
+    {
+     "year": 7.0,
+     "p10": 62.56,
+     "p50": 84.86
+    },
+    {
+     "year": 7.5,
+     "p10": 61.74,
+     "p50": 84.86
+    },
+    {
+     "year": 8.0,
+     "p10": 61.02,
+     "p50": 84.86
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 96,
+    "modules": 8,
+    "module": "12S1P",
+    "nominal_V": 307.2,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 30.72,
+    "envelope_mm": [
+     1171,
+     622,
+     269
+    ],
+    "envelope_L": 195.9,
+    "cell_mass_kg_assumed": 192.0,
+    "cell_Wh_per_L_of_envelope": 157
+   },
+   "effect": {
+    "phrase": "air cooling instead of liquid",
+    "verdict": "hurts",
+    "p50_pp": -2.29,
+    "p10_pp": -18.9,
+    "claim_pp": 32.3,
+    "law_agrees": true
+   }
+  },
+  {
+   "id": "E3",
+   "title": "Don't fill it every night",
+   "label": "96S1P, liquid cooling, charge to 90 %, DC 50 kW",
+   "geo": {
+    "S": 96,
+    "P": 1,
+    "cooling": "liquid"
+   },
+   "rank": null,
+   "claim_rate_pct": 0.0,
+   "p10": 79.21,
+   "p50": 87.44,
+   "range_km": 187,
+   "pack_kwh": 30.72,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 96.45,
+     "p50": 98.61
+    },
+    {
+     "year": 1.0,
+     "p10": 92.77,
+     "p50": 97.45
+    },
+    {
+     "year": 1.5,
+     "p10": 89.53,
+     "p50": 96.25
+    },
+    {
+     "year": 2.0,
+     "p10": 87.57,
+     "p50": 94.77
+    },
+    {
+     "year": 2.5,
+     "p10": 86.28,
+     "p50": 93.24
+    },
+    {
+     "year": 3.0,
+     "p10": 84.99,
+     "p50": 91.87
+    },
+    {
+     "year": 3.5,
+     "p10": 84.15,
+     "p50": 90.86
+    },
+    {
+     "year": 4.0,
+     "p10": 83.41,
+     "p50": 90.18
+    },
+    {
+     "year": 4.5,
+     "p10": 82.72,
+     "p50": 89.4
+    },
+    {
+     "year": 5.0,
+     "p10": 82.01,
+     "p50": 88.78
+    },
+    {
+     "year": 5.5,
+     "p10": 81.51,
+     "p50": 88.38
+    },
+    {
+     "year": 6.0,
+     "p10": 81.05,
+     "p50": 87.95
+    },
+    {
+     "year": 6.5,
+     "p10": 80.54,
+     "p50": 87.6
+    },
+    {
+     "year": 7.0,
+     "p10": 79.78,
+     "p50": 87.44
+    },
+    {
+     "year": 7.5,
+     "p10": 78.79,
+     "p50": 87.44
+    },
+    {
+     "year": 8.0,
+     "p10": 77.98,
+     "p50": 87.44
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 96,
+    "modules": 8,
+    "module": "12S1P",
+    "nominal_V": 307.2,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 30.72,
+    "envelope_mm": [
+     1105,
+     622,
+     267
+    ],
+    "envelope_L": 183.5,
+    "cell_mass_kg_assumed": 192.0,
+    "cell_Wh_per_L_of_envelope": 167
+   },
+   "effect": {
+    "phrase": "charge to 90 % instead of 100 %",
+    "verdict": "hurts",
+    "p50_pp": 0.29,
+    "p10_pp": -1.67,
+    "claim_pp": 0.0,
+    "law_agrees": false
+   }
+  },
+  {
+   "id": "E4",
+   "title": "Add 8 more cells",
+   "label": "104S1P, liquid cooling, charge to 100 %, DC 50 kW",
+   "geo": {
+    "S": 104,
+    "P": 1,
+    "cooling": "liquid"
+   },
+   "rank": null,
+   "claim_rate_pct": 0.0,
+   "p10": 80.9,
+   "p50": 87.27,
+   "range_km": 226,
+   "pack_kwh": 33.28,
+   "warranty_years": 7.31,
+   "by_year": [
+    {
+     "year": 0.0,
+     "p10": 100.0,
+     "p50": 100.0
+    },
+    {
+     "year": 0.5,
+     "p10": 96.93,
+     "p50": 98.64
+    },
+    {
+     "year": 1.0,
+     "p10": 93.65,
+     "p50": 97.52
+    },
+    {
+     "year": 1.5,
+     "p10": 90.69,
+     "p50": 96.36
+    },
+    {
+     "year": 2.0,
+     "p10": 88.96,
+     "p50": 94.98
+    },
+    {
+     "year": 2.5,
+     "p10": 87.68,
+     "p50": 93.49
+    },
+    {
+     "year": 3.0,
+     "p10": 86.38,
+     "p50": 92.02
+    },
+    {
+     "year": 3.5,
+     "p10": 85.36,
+     "p50": 90.94
+    },
+    {
+     "year": 4.0,
+     "p10": 84.63,
+     "p50": 90.26
+    },
+    {
+     "year": 4.5,
+     "p10": 84.0,
+     "p50": 89.48
+    },
+    {
+     "year": 5.0,
+     "p10": 83.36,
+     "p50": 88.9
+    },
+    {
+     "year": 5.5,
+     "p10": 82.92,
+     "p50": 88.32
+    },
+    {
+     "year": 6.0,
+     "p10": 82.54,
+     "p50": 87.82
+    },
+    {
+     "year": 6.5,
+     "p10": 82.06,
+     "p50": 87.45
+    },
+    {
+     "year": 7.0,
+     "p10": 81.35,
+     "p50": 87.32
+    },
+    {
+     "year": 7.5,
+     "p10": 80.51,
+     "p50": 87.27
+    },
+    {
+     "year": 8.0,
+     "p10": 79.7,
+     "p50": 87.27
+    }
+   ],
+   "cad": {
+    "ok": true,
+    "why": "",
+    "cells": 104,
+    "modules": 8,
+    "module": "13S1P",
+    "nominal_V": 332.8,
+    "capacity_Ah": 100.0,
+    "energy_kWh": 33.28,
+    "envelope_mm": [
+     1179,
+     622,
+     267
+    ],
+    "envelope_L": 195.8,
+    "cell_mass_kg_assumed": 208.0,
+    "cell_Wh_per_L_of_envelope": 170
+   },
+   "effect": {
+    "phrase": "104 cells in series instead of 96",
+    "verdict": "not separable",
+    "p50_pp": 0.12,
+    "p10_pp": 0.02,
+    "claim_pp": 0.0,
+    "law_agrees": true
+   }
+  }
+ ],
+ "read": {
+  "soh_pct": 94.8,
+  "cycle_count": 422,
+  "weakest_cell": 67,
+  "rest_spread_mV": 4.0,
+  "temp_mean_C": 34.6,
+  "dcir_median_mohm": 6.742,
+  "physics": "0 of 10 fired",
+  "forecast_at_warranty": {
+   "p10": 90.58,
+   "mean": 91.58,
+   "p90": 92.47
+  },
+  "actions": [
+   "Cell 55 sets the empty end of the pack: check its capacity at the next full cycle",
+   "Don't leave it parked full",
+   "Upload a longer log (about one month)",
+   "Run it 5 \u00b0C cooler under load (34 \u2192 29 \u00b0C: pack airflow, charge when cool)",
+   "Run one full charge-discharge"
+  ],
+  "truth_pack_soh": 0.9485,
+  "truth_weakest_group": 34
+ },
+ "log": {
+  "dev_mV": [
+   0.77,
+   -0.05,
+   0.35,
+   -0.13,
+   0.59,
+   0.06,
+   0.55,
+   0.47,
+   -0.28,
+   -0.59,
+   0.05,
+   0.74,
+   0.75,
+   0.03,
+   -0.13,
+   0.79,
+   0.03,
+   0.6,
+   0.03,
+   -0.32,
+   -0.41,
+   0.31,
+   0.12,
+   -0.04,
+   -0.12,
+   0.05,
+   0.43,
+   0.22,
+   0.12,
+   0.13,
+   0.0,
+   0.01,
+   0.41,
+   -1.19,
+   0.32,
+   0.01,
+   0.1,
+   0.23,
+   0.44,
+   0.27,
+   -0.43,
+   -0.02,
+   -0.95,
+   0.29,
+   0.21,
+   -0.81,
+   0.27,
+   -0.02,
+   0.3,
+   -0.47,
+   0.45,
+   -0.47,
+   0.58,
+   -0.52,
+   -0.45,
+   -0.16,
+   -0.45,
+   -0.05,
+   0.16,
+   -0.24,
+   -0.53,
+   -0.6,
+   -0.21,
+   -1.16,
+   0.33,
+   0.33,
+   0.9,
+   -0.14,
+   -0.2,
+   -0.04,
+   -0.22,
+   0.19,
+   -0.35,
+   0.51,
+   0.52,
+   -0.87,
+   -0.16,
+   -0.61,
+   -0.49,
+   -0.38,
+   0.43,
+   0.41,
+   0.59,
+   0.06,
+   -0.31,
+   0.1,
+   -0.04,
+   0.45,
+   0.25,
+   -1.06,
+   0.1,
+   0.42,
+   -0.16,
+   -0.18,
+   -0.29,
+   -0.51
+  ],
+  "rows": 151,
+  "temps_C": {
+   "T1": 34.5,
+   "T2": 35.0,
+   "T3": 34.2,
+   "T4": 35.3,
+   "T5": 33.9
+  },
+  "lowest": [
+   34,
+   64,
+   90,
+   43,
+   76
+  ]
+ },
+ "marks": [
+  {
+   "group": 55,
+   "why": "the app's action: sets the empty end of the pack"
+  },
+  {
+   "group": 67,
+   "why": "the app's weakest cell (year-2 log read)"
+  },
+  {
+   "group": 34,
+   "why": "the .pt's own weakest group in this sampled pack (truth)"
+  }
+ ],
+ "mark_groups": [
+  55,
+  67,
+  34
+ ],
+ "drawing_rows_title": "DESIGN RESULT (MW* pack experiment)",
+ "drawing_rows": [
+  [
+   "Ranked",
+   "#1 of 7 designs scored"
+  ],
+  [
+   "Warranty claims (SoH < 70 %)",
+   "0.0 % of 1,000 packs"
+  ],
+  [
+   "SoH at warranty P50 / P10",
+   "87.45 % / 82.02 %"
+  ],
+  [
+   "Range, new",
+   "208 km"
+  ],
+  [
+   "Year-2 log read (app)",
+   "94.8 % SoH, weakest cell 67"
+  ],
+  [
+   "Cell model",
+   "MW* 100 Ah LFP (PyBaMM-trained)"
+  ]
+ ],
+ "footer": "Life numbers: MW* pack experiment (1,000 paired packs per design; MW* 100 Ah LFP cell model trained on PyBaMM data). Year-2 read: MW* battery analytics on a BMS log sampled from the same cell model. Geometry: generic 100 Ah prismatic cell, ASSUMED 130 x 36 x 200 mm. Built with MW* Multiphysics Solver + CAD (build123d). *MW = Modak\u2013Walawalkar"
+}

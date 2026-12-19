@@ -1,0 +1,34 @@
+[data] 150 converged DFT labels (0 failed/dropped); per metal {'Ti': 30, 'Zr': 30, 'V': 30, 'Nb': 30, 'Mo': 30}
+       E_bind -0.27 +/- 0.91 eV ; LUMO -19.52 +/- 1.49 eV
+[0b] formula baseline (ridge on metal id + electrostatic potentials, the 'closed-form physics' analogue) MAE: E_bind 0.574 eV, LUMO 0.538 eV
+[0] baseline (predict train mean) MAE: E_bind 0.626 eV, LUMO 1.267 eV
+
+[1] learning curve, MAE on held-out (eV): [E_bind, LUMO]   (3 repeats)
+    DFT labels | random picks | max-sigma picks
+            15 | 0.504, 0.709 | 0.742, 0.693
+            30 | 0.509, 0.558 | 0.424, 0.700
+            50 | 0.295, 0.571 | 0.244, 0.570
+            75 | 0.333, 0.475 | 0.253, 0.519
+           100 | 0.269, 0.504 | 0.255, 0.516
+
+[2] final model on 95 labels: MAE E_bind 0.299 eV, LUMO 0.406 eV; +/-2sigma coverage raw 0.46 -> calibrated 0.97 (target 0.95)
+
+[3] leave-one-metal-out (train on 4 metals, test on the 5th; MAE eV [E_bind, LUMO] vs mean-baseline)
+    Ti: model 0.243, 0.373   baseline 0.556, 1.137
+    Zr: model 0.311, 1.011   baseline 0.513, 1.320
+    V : model 0.225, 1.780   baseline 0.711, 0.988
+    Nb: model 0.433, 0.780   baseline 0.594, 1.496
+    Mo: model 0.463, 0.815   baseline 0.823, 1.247
+
+[4] screened 20,000 virtual configs in 0.15 s (7 us each); DFT at the measured mean 79 s/label x3 solves-per-label basis => ~437 CPU-h
+    strongest predicted Na+ affinity (most negative E_bind), +/-2sigma:
+      cfg  16900 Ti entropy 1.33  E_bind -2.67 +/- 1.23 eV  LUMO -19.37 eV
+      cfg  19610 Ti entropy 0.64  E_bind -2.52 +/- 1.49 eV  LUMO -21.35 eV
+      cfg  19265 Ti entropy 1.01  E_bind -2.51 +/- 1.18 eV  LUMO -20.01 eV
+      cfg  17235 Ti entropy 1.10  E_bind -2.46 +/- 1.31 eV  LUMO -20.93 eV
+      cfg   8665 Ti entropy 1.56  E_bind -2.46 +/- 0.62 eV  LUMO -19.35 eV
+    mean predicted E_bind by central metal (eV): {'Ti': -0.48, 'Zr': -0.29, 'V': -0.36, 'Nb': -0.24, 'Mo': -0.15}
+    E_bind spread (std, eV) low-entropy env 0.714 vs high-entropy env 0.814
+    10 most uncertain configs -> next DFT batch (cfg ids): [105853, 105183, 103451, 114194, 115648, 105146, 104088, 105461, 108494, 108473]
+
+Saved results.json, screen_result.npz. Scope: cluster + point-charge embedding (see PLAN.md).

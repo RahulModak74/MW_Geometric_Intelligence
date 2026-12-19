@@ -1,0 +1,24 @@
+STEP 1 / 6  Trusted data from the vertical solver (PyBaMM)
+  400 coupled PyBaMM solves loaded; median 1.69 s per solve
+  split: 40 train / 100 held-out (never used for fitting, training or calibration)
+STEP 2 / 6  Physics interfaces and coupling written as priors
+  OCV from a C/20 PyBaMM run; Bernardi constants from train solves: Cth = 53.6 J/K, dU/dT -0.14..0.43 mV/K
+  [Electrochemistry (SPMe)] 2.5 V <= V <= 4.2 V; V(k+1) <= V(k); V <= U_ocv(DoD) + margin
+  [Heat transfer (lumped)] T(0) = T_amb; T(t > 0) >= T_amb on discharge
+  [Multiphysics] Cth dT/dt = I(U - V) - I T dU/dT - hA(T - T_amb)
+STEP 3 / 6  Build the joint manifold (no mesh: the manifold replaces it)
+  joint manifold trained (with priors): latent 4D, 2000 epochs, 22.3 s on CPU, final loss/sample -43.94
+STEP 4 / 6  Controls: same network without priors; same network on shuffled (decoupled) data
+  joint manifold trained (WITHOUT priors): latent 4D, 2000 epochs, 12.5 s on CPU, final loss/sample -47.73
+  joint manifold trained (WITHOUT priors): latent 4D, 2000 epochs, 11.8 s on CPU, final loss/sample -43.64
+STEP 5 / 6  Evaluate on held-out PyBaMM solves
+  [A  MW priors, joint] held-out vs PyBaMM: V 3.3 mV, T 0.69 K (one pass: 6.0 mV, 1.03 K); energy-balance residual 0.121 W; random manifold states breaking a law: 12.62%  (3.2 s)
+  [B  no priors, joint] held-out vs PyBaMM: V 3.1 mV, T 0.93 K (one pass: 4.8 mV, 0.81 K); energy-balance residual 0.161 W; random manifold states breaking a law: 12.78%  (3.7 s)
+  [C  shuffled heat block] held-out vs PyBaMM: V 3.1 mV, T 8.51 K (one pass: 6.1 mV, 8.29 K); energy-balance residual 0.933 W; random manifold states breaking a law: 80.05%  (3.5 s)
+  inverse: recover the hidden cooling coefficient h from V and T logs
+  inverse h: MAE 3.03 W/m2K (median 1.88) vs 11.67 for predicting the average; 18.0 ms per log; no extra model, the same manifold
+  forged-log check: voltage from one run, temperature from its nearest look-alike run
+  forged logs: AUC MW distance 0.786, coupling prior 0.848; electrochemistry checks alone 0.500, heat checks alone 0.500
+STEP 6 / 6  Speed: reading the manifold vs solving the coupled PDEs
+  PyBaMM 1.69 s per coupled solve; MW 0.143 ms per query (4.3 us batched): 11,886x
+DONE in 69 s. results: runs/battery_et/results.json, model: runs/battery_et/model_A.pt

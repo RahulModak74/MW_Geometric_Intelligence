@@ -1,0 +1,48 @@
+{
+ "model": "u_wind_rotor_ccblade_data",
+ "n_train": 320,
+ "n_test": 80,
+ "manifold": {
+  "latent_dim": 6,
+  "epochs": 300,
+  "hidden": 64
+ },
+ "A_mw_priors": {
+  "rmse": {
+   "Cp": 0.005366746228233631,
+   "CT": 0.0053567936758644975
+  },
+  "rmse_pct_of_range": {
+   "Cp": 2.4124978549617135,
+   "CT": 0.6692219356168583
+  },
+  "violations_held_out_predictions": {
+   "rotor_aerodynamics.betz_limit": 0.0,
+   "rotor_aerodynamics.power_below_thrust": 0.0
+  },
+  "violations_random_settings": {
+   "rotor_aerodynamics.betz_limit": 0.0,
+   "rotor_aerodynamics.power_below_thrust": 0.0
+  }
+ },
+ "B_no_priors": {
+  "rmse": {
+   "Cp": 0.005366746228233631,
+   "CT": 0.0053567936758644975
+  },
+  "rmse_pct_of_range": {
+   "Cp": 2.4124978549617135,
+   "CT": 0.6692219356168583
+  },
+  "violations_held_out_predictions": {
+   "rotor_aerodynamics.betz_limit": 0.0,
+   "rotor_aerodynamics.power_below_thrust": 0.0
+  },
+  "violations_random_settings": {
+   "rotor_aerodynamics.betz_limit": 0.0,
+   "rotor_aerodynamics.power_below_thrust": 0.0
+  }
+ },
+ "seconds": 108.56344866752625,
+ "created": "2026-12-19 09:19"
+}

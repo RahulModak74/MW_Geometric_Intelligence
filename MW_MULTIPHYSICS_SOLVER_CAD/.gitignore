@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+web/node_modules/
+web/dist/
+runs/server.log
+*.env
+GITHUB_DETAILS.md
+runs/compiled/
+runs/sweeps/
+*.stl
+runs/cad/*/ccblade_data.csv.bak

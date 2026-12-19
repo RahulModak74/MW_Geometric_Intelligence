@@ -1,0 +1,582 @@
+# code/                                                                 
+
+===== code/qg_toy_data_generator_v5.py =====
+#!/usr/bin/env python3
+"""
+Quantum Gravity toy data - V5 (single joint distribution per row)
+=================================================================
+
+Fixes over v4:
+  * Each row is ONE draw from ONE joint distribution: the physical parameters
+    (scenario, coordinates, mass M, density, ...) are sampled once, and every
+    column of that row is derived from those same draws. In v4 the black-hole
+    mass was drawn twice (once for T_mu_nu, once for the M_BH / r_s / T_H columns).
+  * Hawking scenario now carries the mass of the evaporating hole, so its
+    radiation density (T_H^4) and its M_BH column describe the same object.
+  * Spacetime-uncertainty column stores the product dx*dt (>= l_p^2) instead of
+    |dx*dt_min - l_p^2|, which was identically ~0.
+  * Bekenstein-Hawking entropy S = A/4G = 4*pi*G*M^2 for horizons; 0.1|R| elsewhere.
+  * Columns are addressed by NAME (COLS) so trainer indices cannot drift again.
+
+Options (used by the experiments):
+  mass_range      - black-hole / hawking mass interval (for out-of-distribution tests)
+  drop_cols       - remove columns entirely (held-out tests)
+  shuffle         - permute every column independently within each scenario
+                    (destroys within-row coupling, keeps each column's values)
+"""
+
+import numpy as np
+from dataclasses import dataclass, field
+
+COLS = [
+    't', 'x', 'y', 'z',
+    'g_00', 'g_11', 'g_22', 'g_33',
+    'dg_01', 'dg_02', 'dg_03', 'dg_12', 'dg_13', 'dg_23', 'dg_11', 'dg_22',
+    'psi_re', 'psi_im',
+    'R',
+    'T_00', 'T_11', 'T_22', 'T_33',
+    'M_BH', 'r_s', 'T_H',
+    'topology', 'dxdt', 'S_ent', 'disc_flag',
+]
+SCENARIOS = ['dust', 'radiation', 'vacuum', 'black_hole', 'wormhole', 'hawking']
+
+
+@dataclass
+class QGParams:
+    hbar: float = 1.0
+    c: float = 1.0
+    G: float = 1.0
+    l_planck: float = 1.0
+    n_samples: int = 30000
+    x_range: float = 10.0
+    metric_fluctuation: float = 0.02
+    mass_range: tuple = (0.5, 2.0)
+    scenarios: list = field(default_factory=lambda: list(SCENARIOS))
+    seed: int = 0
+
+
+class QGJointGenerator:
+    def __init__(self, p: QGParams):
+        self.p = p
+        self.rng = np.random.default_rng(p.seed)
+
+    def sample_row(self, scenario):
+        p, rng = self.p, self.rng
+        coords = np.array([rng.uniform(0, p.x_range),
+                           *rng.uniform(-p.x_range, p.x_range, 3)])
+        r = np.linalg.norm(coords[1:])
+
+        # ---- the single set of physical draws for this row ----
+        M = rng.uniform(*p.mass_range) if scenario in ('black_hole', 'hawking') else 0.0
+        T = np.zeros((4, 4))
+        if scenario == 'dust':
+            T[0, 0] = 0.1 * np.exp(-0.5 * (r / 5) ** 2)
+        elif scenario == 'radiation':
+            rho = 0.08 * np.exp(-0.3 * (r / 5) ** 2)
+            T[0, 0], T[1, 1], T[2, 2], T[3, 3] = rho, rho / 3, rho / 3, rho / 3
+        elif scenario == 'vacuum':
+            L = 0.01
+            T[0, 0], T[1, 1], T[2, 2], T[3, 3] = -L, L, L, L
+        elif scenario == 'black_hole':
+            rho = M / (r ** 3 + 0.5)
+            T[0, 0], T[1, 1], T[2, 2], T[3, 3] = rho, 0.1 * rho, 0.1 * rho, 0.1 * rho
+        elif scenario == 'wormhole':
+            rho = -abs(rng.standard_normal()) * 0.2
+            T[0, 0], T[1, 1], T[2, 2], T[3, 3] = rho, -rho, -0.5 * rho, -0.5 * rho
+        else:  # hawking: thermal radiation from a hole of mass M
+            T_H_ = p.hbar * p.c ** 3 / (8 * np.pi * p.G * M)
+            rho = T_H_ ** 4
+            T[0, 0], T[1, 1], T[2, 2], T[3, 3] = rho, rho / 3, rho / 3, rho / 3
+
+        # ---- GR block, derived from T ----
+        T_tr = -T[0, 0] + T[1, 1] + T[2, 2] + T[3, 3]
+        R = 8 * np.pi * p.G * T_tr
+        h = np.diag([-0.1 * 8 * np.pi * p.G * T[0, 0],
+                     *(0.1 * 8 * np.pi * p.G * T[i, i] for i in (1, 2, 3))])
+        dg = rng.standard_normal((4, 4)) * p.metric_fluctuation
+        dg = (dg + dg.T) / 2
+        g = np.diag([-1.0, 1, 1, 1]) + h + dg
+
+        # ---- QM block on that metric ----
+        sqrt_det = np.sqrt(max(abs(np.linalg.det(g)), 1e-10))
+        psi = np.exp(-0.5 * r ** 2) * np.exp(1j * r) / sqrt_det
+
+        # ---- horizon quantities from the SAME M ----
+        if M > 0:
+            r_s = 2 * p.G * M / p.c ** 2
+            T_H = p.hbar * p.c ** 3 / (8 * np.pi * p.G * M)
+            S = 4 * np.pi * p.G * M ** 2          # A/4G
+        else:
+            r_s, T_H, S = 0.0, 0.0, abs(R) * 0.1
+
+        dx = max(abs(coords[1]), 0.1)
+        dt = p.l_planck ** 2 / dx * (1 + rng.exponential(0.5))
+        row = [*coords, *np.diag(g),
+               dg[0, 1], dg[0, 2], dg[0, 3], dg[1, 2], dg[1, 3], dg[2, 3], dg[1, 1], dg[2, 2],
+               psi.real, psi.imag, R, *np.diag(T),
+               M, r_s, T_H,
+               1.0 if scenario == 'wormhole' else 0.0,
+               dx * dt, S,
+               1.0 if scenario in ('black_hole', 'wormhole', 'hawking') else 0.0]
+        return row
+
+    def generate(self, shuffle=False, drop_cols=()):
+        n_per = self.p.n_samples // len(self.p.scenarios)
+        blocks, labels = [], []
+        for k, sc in enumerate(self.p.scenarios):
+            b = np.array([self.sample_row(sc) for _ in range(n_per)])
+            if shuffle:
+                for j in range(b.shape[1]):
+                    b[:, j] = self.rng.permutation(b[:, j])
+            blocks.append(b)
+            labels += [SCENARIOS.index(sc)] * n_per
+        data = np.vstack(blocks).astype(np.float64)
+        keep = [c for c in COLS if c not in drop_cols]
+        data = data[:, [COLS.index(c) for c in keep]]
+        return data.astype(np.float32), np.array(labels), keep
+
+
+if __name__ == '__main__':
+    d, lab, cols = QGJointGenerator(QGParams()).generate()
+    i = {c: k for k, c in enumerate(cols)}
+    viol = np.abs(d[:, i['R']] - 8 * np.pi * (-d[:, i['T_00']] + d[:, i['T_11']] + d[:, i['T_22']] + d[:, i['T_33']]))
+    bh = d[:, i['M_BH']] > 0
+    print('shape', d.shape, '| Einstein max violation', viol.max(),
+          '| 8*pi*M*T_H on horizons', np.abs(8 * np.pi * d[bh, i['M_BH']] * d[bh, i['T_H']] - 1).max())
+    np.save('qg_toy_data_v5.npy', d)
+
+===== code/qg_toy_vae_trainer_v5.py =====
+#!/usr/bin/env python3
+"""
+Quantum Gravity VAE trainer - V5
+================================
+
+Same architecture, ELBO and prior set (C1-C6) as v4, with the column-index bug
+fixed: every physics prior now reads its column BY NAME from the generator's
+column list. In v4, M_BH/T_H/topology/Planck/S_ent were read one index too high,
+so C3, C4 and C6 constrained the wrong columns.
+
+Priors that need a column the run has dropped are skipped automatically.
+use_priors=False gives a plain VAE (reconstruction + KL only) for comparison.
+"""
+
+import numpy as np
+import torch
+import torch.nn as nn
+import pyro
+import pyro.distributions as dist
+from pyro.infer import SVI, Trace_ELBO
+from pyro.optim import ClippedAdam
+
+
+L_PLANCK, G = 1.0, 1.0
+
+
+# ---- architecture copied verbatim from qg_toy_vae_trainer_v4.py (unchanged) ----
+class QGEncoder(nn.Module):
+    """Encoder: Quantum spacetime → Latent manifold"""
+    def __init__(self, input_dim=30, latent_dim=20, hidden_dims=[384, 256, 192]):
+        super().__init__()
+        
+        layers = []
+        prev_dim = input_dim
+        for h_dim in hidden_dims:
+            layers.extend([
+                nn.Linear(prev_dim, h_dim),
+                nn.LayerNorm(h_dim),
+                nn.Tanh(),
+                nn.Dropout(0.15)  # Higher dropout for stability
+            ])
+            prev_dim = h_dim
+        
+        self.encoder = nn.Sequential(*layers)
+        self.fc_mu = nn.Linear(hidden_dims[-1], latent_dim)
+        self.fc_logvar = nn.Linear(hidden_dims[-1], latent_dim)
+    
+    def forward(self, x):
+        h = self.encoder(x)
+        mu = self.fc_mu(h)
+        logvar = torch.clamp(self.fc_logvar(h), -10, 10)
+        return mu, logvar
+
+class QGDecoder(nn.Module):
+    """Decoder: Latent manifold → Quantum spacetime"""
+    def __init__(self, latent_dim=20, output_dim=30, hidden_dims=[192, 256, 384]):
+        super().__init__()
+        
+        layers = []
+        prev_dim = latent_dim
+        for h_dim in hidden_dims:
+            layers.extend([
+                nn.Linear(prev_dim, h_dim),
+                nn.LayerNorm(h_dim),
+                nn.Tanh(),
+                nn.Dropout(0.15)
+            ])
+            prev_dim = h_dim
+        
+        self.decoder = nn.Sequential(*layers)
+        self.fc_out = nn.Linear(hidden_dims[-1], output_dim)
+    
+    def forward(self, z):
+        h = self.decoder(z)
+        return self.fc_out(h)
+
+class QGPhysicsVAE(nn.Module):
+    """Physics-Informed VAE for Quantum Gravity"""
+    def __init__(self, input_dim=30, latent_dim=20, mean=None, std=None):
+        super().__init__()
+        self.encoder = QGEncoder(input_dim, latent_dim)
+        self.decoder = QGDecoder(latent_dim, input_dim)
+        self.latent_dim = latent_dim
+        
+        self.register_buffer('mean', mean if mean is not None else torch.zeros(input_dim))
+        self.register_buffer('std', std if std is not None else torch.ones(input_dim))
+    
+    def encode(self, x):
+        return self.encoder(x)
+    
+    def decode(self, z):
+        return self.decoder(z)
+    
+    def reparameterize(self, mu, logvar):
+        std = torch.exp(0.5 * logvar)
+        eps = torch.randn_like(std)
+        return mu + eps * std
+    
+    def denormalize(self, x_norm):
+        return x_norm * self.std + self.mean
+    
+    def forward(self, x):
+        mu, logvar = self.encode(x)
+        z = self.reparameterize(mu, logvar)
+        x_recon = self.decode(z)
+        return x_recon, mu, logvar, z
+
+
+
+def physics_terms(x, ci):
+    """x: denormalised batch; ci: {column name: index}. Returns {prior: per-batch scalar}."""
+    out = {}
+    col = lambda n: x[:, ci[n]]
+    T_tr = -col('T_00') + col('T_11') + col('T_22') + col('T_33')
+    out['einstein'] = torch.abs(col('R') - 8 * np.pi * G * T_tr).mean()                    # C1
+    out['wavefunction'] = torch.abs(col('psi_re') ** 2 + col('psi_im') ** 2 - 0.1).mean()  # C2 (as v4)
+    out['uncertainty'] = torch.relu(L_PLANCK ** 2 - col('dxdt')).mean()                     # C3
+    normal = (col('topology') < 0.5).float()
+    out['energy'] = (torch.relu(-col('T_00')) * normal).mean()                              # C4
+    out['signature'] = (torch.relu(col('g_00')) + torch.relu(-col('g_11'))
+                        + torch.relu(-col('g_22')) + torch.relu(-col('g_33'))).mean()       # C5
+    out['planck_vals'] = col('topology') + col('disc_flag')                                 # C6
+    return out
+
+
+PRIOR_SCALE = {'einstein': 2.0, 'wavefunction': 1.5, 'uncertainty': 1.0,
+               'energy': 1.0, 'signature': 1.0}
+
+
+def make_model(ci, use_priors):
+    def model(x_norm, vae):
+        pyro.module('qg_vae', vae)
+        B, dev = x_norm.shape[0], x_norm.device
+        with pyro.plate('data', B):
+            z = pyro.sample('latent', dist.Normal(torch.zeros(B, vae.latent_dim, device=dev),
+                                                  torch.ones(B, vae.latent_dim, device=dev)).to_event(1))
+            x_rec = vae.decode(z)
+            pyro.sample('obs', dist.Normal(x_rec, 0.1 * torch.ones_like(x_norm)).to_event(1), obs=x_norm)
+        if not use_priors:
+            return
+        ph = physics_terms(vae.denormalize(x_rec), ci)
+        zero = torch.tensor(0.0, device=dev)
+        for k, s in PRIOR_SCALE.items():
+            pyro.sample(f'phys_{k}', dist.Normal(zero, torch.tensor(s, device=dev)), obs=ph[k])
+        pyro.sample('phys_planck', dist.StudentT(torch.tensor(0.8, device=dev), zero,
+                                                 torch.tensor(3.0, device=dev)).expand([B]).to_event(1),
+                    obs=ph['planck_vals'])
+    return model
+
+
+def guide(x_norm, vae):
+    pyro.module('qg_vae', vae)
+    with pyro.plate('data', x_norm.shape[0]):
+        mu, logvar = vae.encode(x_norm)
+        pyro.sample('latent', dist.Normal(mu, torch.exp(0.5 * logvar)).to_event(1))
+
+
+def train(data, cols, use_priors=True, epochs=150, batch=128, lr=5e-4, latent_dim=20, seed=0, log=print):
+    torch.manual_seed(seed); np.random.seed(seed); pyro.set_rng_seed(seed)
+    pyro.clear_param_store()
+    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    X = torch.tensor(np.nan_to_num(data), dtype=torch.float32)
+    mean, std = X.mean(0), X.std(0) + 1e-8
+    Xn = ((X - mean) / std).to(dev)
+    vae = QGPhysicsVAE(len(cols), latent_dim, mean.to(dev), std.to(dev)).to(dev)
+    ci = {c: i for i, c in enumerate(cols)}
+    svi = SVI(make_model(ci, use_priors), guide,
+              ClippedAdam({'lr': lr, 'clip_norm': 10.0, 'weight_decay': 1e-5}), loss=Trace_ELBO())
+    n = len(Xn)
+    for ep in range(epochs):
+        perm = torch.randperm(n, device=dev)
+        tot = sum(svi.step(Xn[perm[i:i + batch]], vae) for i in range(0, n, batch))
+        if (ep + 1) % 25 == 0 or ep == 0:
+            log(f'    epoch {ep + 1:4d}  ELBO loss/sample {tot / n:10.2f}')
+    vae.eval()
+    return vae
+
+===== code/qg_v5_experiments.py =====
+#!/usr/bin/env python3
+"""
+V5 emergence experiments
+========================
+Runs (same seed, same architecture, same epochs):
+  A  full_prior     all 30 columns, priors C1-C6
+  B  full_noprior   all 30 columns, plain VAE
+  C  heldout_TH     T_H column removed from data (no prior ever used T_H)
+  D  shuffled       each column permuted within its scenario (marginals kept, coupling destroyed)
+
+Measures, on fresh test data from the same generator (different seed):
+  1. Einstein relative residual on reconstructions
+  2. Hawking T_H vs M on reconstructions (log-log slope; 8*pi*M*T_H - 1)
+  3. Out-of-distribution: horizons with M in [2, 4] (training saw [0.5, 2])
+  4. Latent geometry vs M on horizon rows: does posterior variance or decoder
+     volume scale like 1/M (slope -1) when T_H is never shown? (run C)
+Writes ../results/results.json and ../results/log.txt
+"""
+import json, os, sys, time
+import numpy as np
+import torch
+from qg_toy_data_generator_v5 import QGParams, QGJointGenerator
+from qg_toy_vae_trainer_v5 import train
+
+EPOCHS = int(os.environ.get('EPOCHS', 150))
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results')
+os.makedirs(OUT, exist_ok=True)
+logf = open(f'{OUT}/log.txt', 'w')
+def log(*a):
+    s = ' '.join(str(x) for x in a); print(s); logf.write(s + '\n'); logf.flush()
+
+
+def gen(seed, shuffle=False, drop=(), mass=(0.5, 2.0), scen=None, n=30000):
+    p = QGParams(seed=seed, mass_range=mass, n_samples=n)
+    if scen: p.scenarios = scen
+    return QGJointGenerator(p).generate(shuffle=shuffle, drop_cols=drop)
+
+
+@torch.no_grad()
+def recon(vae, data):
+    x = torch.tensor(np.nan_to_num(data), dtype=torch.float32, device=vae.mean.device)
+    mu, logvar = vae.encode((x - vae.mean) / vae.std)
+    return vae.denormalize(vae.decode(mu)).cpu().numpy(), mu, logvar
+
+
+def einstein_rel(d, ci):
+    rhs = 8 * np.pi * (-d[:, ci['T_00']] + d[:, ci['T_11']] + d[:, ci['T_22']] + d[:, ci['T_33']])
+    return float(np.mean(np.abs(d[:, ci['R']] - rhs)) / np.mean(np.abs(rhs)))
+
+
+def loglog(x, y):
+    m = (x > 1e-6) & (y > 1e-6)
+    if m.sum() < 10: return {'slope': None, 'r2': None, 'n': int(m.sum())}
+    lx, ly = np.log(x[m]), np.log(y[m])
+    s, b = np.polyfit(lx, ly, 1)
+    r2 = 1 - np.var(ly - (s * lx + b)) / np.var(ly)
+    return {'slope': round(float(s), 3), 'r2': round(float(r2), 3), 'n': int(m.sum())}
+
+
+def hawking(d, ci):
+    M, TH = d[:, ci['M_BH']], d[:, ci['T_H']]
+    h = M > 0.1
+    return {**loglog(M[h], TH[h]), 'mean_|8piMT_H-1|': round(float(np.mean(np.abs(8 * np.pi * M[h] * TH[h] - 1))), 3)}
+
+
+def latent_geometry(vae, data, ci, true_M):
+    """Per horizon row: encoder posterior variance and decoder volume log det(J^T J)."""
+    h = true_M > 0.1
+    rows = np.where(h)[0][:800]
+    _, mu, logvar = recon(vae, data[rows])
+    var = logvar.exp().mean(1).cpu().numpy()
+    vols = []
+    for z in mu:
+        J = torch.autograd.functional.jacobian(vae.decode, z.unsqueeze(0)).squeeze()
+        vols.append(torch.logdet(J.T @ J + 1e-6 * torch.eye(J.shape[1], device=J.device)).item())
+    vol = np.exp(np.array(vols) / mu.shape[1])  # geometric-mean stretch per latent dim
+    M = true_M[rows]
+    return {'posterior_var_vs_M': loglog(M, var), 'decoder_stretch_vs_M': loglog(M, vol)}
+
+
+RUNS = {
+    'A_full_prior':   dict(shuffle=False, drop=(), priors=True),
+    'B_full_noprior': dict(shuffle=False, drop=(), priors=False),
+    'C_heldout_TH':   dict(shuffle=False, drop=('T_H',), priors=True),
+    'D_shuffled':     dict(shuffle=True, drop=(), priors=True),
+}
+
+results = {'epochs': EPOCHS}
+only = sys.argv[1:] or list(RUNS)
+for name in only:
+    cfg = RUNS[name]
+    log(f'\n=== {name} ===')
+    tr, _, cols = gen(seed=1, shuffle=cfg['shuffle'], drop=cfg['drop'])
+    te, _, _ = gen(seed=2, shuffle=cfg['shuffle'], drop=cfg['drop'])
+    ood, _, _ = gen(seed=3, drop=cfg['drop'], mass=(2.0, 4.0), scen=['black_hole', 'hawking'], n=4000)
+    ci = {c: i for i, c in enumerate(cols)}
+    t0 = time.time()
+    vae = train(tr, cols, use_priors=cfg['priors'], epochs=EPOCHS, log=log)
+    r = {'train_minutes': round((time.time() - t0) / 60, 1)}
+
+    rt, _, _ = recon(vae, te)
+    r['data_einstein_rel'] = einstein_rel(te, ci)
+    r['recon_einstein_rel'] = einstein_rel(rt, ci)
+    if 'T_H' in ci:
+        r['data_hawking'] = hawking(te, ci)
+        r['recon_hawking'] = hawking(rt, ci)
+    ro, _, _ = recon(vae, ood)
+    r['ood_recon_einstein_rel'] = einstein_rel(ro, ci)
+    r['ood_M_rel_err'] = float(np.mean(np.abs(ro[:, ci['M_BH']] - ood[:, ci['M_BH']]) / ood[:, ci['M_BH']]))
+    if 'T_H' in ci:
+        r['ood_recon_hawking'] = hawking(ro, ci)
+    if not cfg['shuffle']:
+        r['latent_geometry'] = latent_geometry(vae, te, ci, te[:, ci['M_BH']])
+    results[name] = r
+    log(json.dumps(r, indent=2))
+    json.dump(results, open(f'{OUT}/results.json', 'w'), indent=2)
+log('\nDONE')
+
+===== code/qg_v5_figures.py =====
+#!/usr/bin/env python3
+"""
+Figures for the Nov-2026 revision.
+Trains runs A (MW priors) and B (plain VAE) with the same seed/epochs
+as qg_v5_experiments.py, saves checkpoints, and plots ../results/fig_v5.png (+ .pdf
+copy in ../paper/). Numbers are recomputed from the saved models; with the fixed seed
+they reproduce results.json.
+"""
+import os, json
+import numpy as np
+import torch
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from qg_toy_data_generator_v5 import QGParams, QGJointGenerator, SCENARIOS
+from qg_toy_vae_trainer_v5 import train, QGPhysicsVAE
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+RES, PAPER = os.path.join(HERE, '..', 'results'), os.path.join(HERE, '..', 'paper')
+CK = os.path.join(RES, 'checkpoints'); os.makedirs(CK, exist_ok=True)
+EPOCHS = int(os.environ.get('EPOCHS', 150))
+SERIES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300']  # validated categorical order
+INK, MUTED, GRID = '#1f1f1e', '#6b6a64', '#e6e5e0'
+
+
+def gen(seed, drop=(), mass=(0.5, 2.0), scen=None, n=30000):
+    p = QGParams(seed=seed, mass_range=mass, n_samples=n)
+    if scen: p.scenarios = scen
+    return QGJointGenerator(p).generate(drop_cols=drop)
+
+
+def get_model(name, drop, priors):
+    tr, _, cols = gen(1, drop)
+    path = os.path.join(CK, f'{name}.pt')
+    dev = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+    if os.path.exists(path):
+        X = torch.tensor(tr); m, s = X.mean(0), X.std(0) + 1e-8
+        vae = QGPhysicsVAE(len(cols), 20, m.to(dev), s.to(dev)).to(dev)
+        vae.load_state_dict(torch.load(path, map_location=dev)); vae.eval()
+    else:
+        print(f'training {name}')
+        vae = train(tr, cols, use_priors=priors, epochs=EPOCHS)
+        torch.save(vae.state_dict(), path)
+    return vae, {c: i for i, c in enumerate(cols)}
+
+
+@torch.no_grad()
+def enc_dec(vae, d):
+    x = torch.tensor(d, device=vae.mean.device)
+    mu, _ = vae.encode((x - vae.mean) / vae.std)
+    return vae.denormalize(vae.decode(mu)).cpu().numpy(), mu
+
+
+def style(ax, title, xl, yl):
+    ax.set_title(title, loc='left', fontsize=10, color=INK, fontweight='bold')
+    ax.set_xlabel(xl, color=MUTED, fontsize=9); ax.set_ylabel(yl, color=MUTED, fontsize=9)
+    ax.grid(color=GRID, lw=0.6); ax.set_axisbelow(True)
+    for s in ('top', 'right'): ax.spines[s].set_visible(False)
+    for s in ('left', 'bottom'): ax.spines[s].set_color(GRID)
+    ax.tick_params(colors=MUTED, labelsize=8)
+
+
+A, ciA = get_model('A_full_prior', (), True)
+B, ciB = get_model('B_full_noprior', (), False)
+te, lab, _ = gen(2)
+rA, muA = enc_dec(A, te); rB, _ = enc_dec(B, te)
+ci = ciA
+res = json.load(open(os.path.join(RES, 'results.json')))
+fig, axd = plt.subplot_mosaic([['a', 'a', 'b', 'b', 'c', 'c'], ['d', 'd', 'd', 'e', 'e', 'e']],
+                              figsize=(15, 9.2), facecolor='#fcfcfb')
+plt.subplots_adjust(hspace=0.42, wspace=0.9)
+
+# (a) latent space by scenario
+ax = axd['a']
+mu = muA.cpu().numpy(); mu = mu - mu.mean(0)
+pc = mu @ np.linalg.svd(mu, full_matrices=False)[2][:2].T
+idx = np.random.default_rng(0).permutation(len(pc))[:6000]
+for k, sc in enumerate(SCENARIOS):
+    m = idx[lab[idx] == k]
+    ax.scatter(pc[m, 0], pc[m, 1], s=8, c=SERIES[k], edgecolors='#fcfcfb', linewidths=0.3, label=sc.replace('_', ' '))
+ax.legend(fontsize=7.5, frameon=False, markerscale=1.6, loc='best')
+style(ax, '(a) One latent space, six regimes', 'latent PC1', 'latent PC2')
+
+# (b) Einstein on decoded states
+ax = axd['b']
+def tr_(d): return 8 * np.pi * (-d[:, ci['T_00']] + d[:, ci['T_11']] + d[:, ci['T_22']] + d[:, ci['T_33']])
+rhs, R = tr_(rA), rA[:, ci['R']]
+rel = np.mean(np.abs(R - rhs)) / np.mean(np.abs(rhs))
+ax.scatter(rhs[idx], R[idx], s=8, c=SERIES[0], edgecolors='#fcfcfb', linewidths=0.3)
+lim = [min(rhs.min(), R.min()), max(rhs.max(), R.max())]
+ax.plot(lim, lim, color=MUTED, lw=1.2, ls='--', label='R = 8πG·T')
+ax.text(0.04, 0.92, f'relative residual {100 * rel:.1f}%', transform=ax.transAxes, fontsize=9, color=INK)
+ax.legend(fontsize=8, frameon=False, loc='lower right')
+style(ax, '(b) GR: Einstein trace on decoded states', '8πG·T (decoded)', 'R (decoded)')
+
+# (c) Hawking scaling, MW priors vs plain VAE
+ax = axd['c']
+def hw(r):
+    h = (r[:, ci['M_BH']] > 0.1) & (r[:, ci['T_H']] > 1e-6)
+    M, T = r[h, ci['M_BH']], r[h, ci['T_H']]
+    s, b = np.polyfit(np.log(M), np.log(T), 1)
+    r2 = 1 - np.var(np.log(T) - (s * np.log(M) + b)) / np.var(np.log(T))
+    return M, T, s, r2
+fig_nums = {'fig_einstein_rel': float(rel)}
+for r, col, nm, key in ((rB, SERIES[1], 'plain VAE (B)', 'B'), (rA, SERIES[0], 'MW priors (A)', 'A')):
+    M, T, s, r2 = hw(r); j = np.random.default_rng(1).permutation(len(M))[:2500]
+    fig_nums[f'fig_hawking_{key}'] = {'slope': float(s), 'r2': float(r2)}
+    ax.scatter(M[j], T[j], s=8, c=col, edgecolors='#fcfcfb', linewidths=0.3, label=f'{nm}: slope {s:.2f}, R² {r2:.2f}')
+mm = np.linspace(0.5, 2.0, 50); ax.plot(mm, 1 / (8 * np.pi * mm), color=INK, lw=1.4, ls='--', label='T_H = 1/(8πM)')
+ax.set_xscale('log'); ax.set_yscale('log'); ax.legend(fontsize=7.5, frameon=False, loc='lower left')
+style(ax, '(c) Hawking scaling on decoded states', 'M (decoded)', 'T_H (decoded)')
+
+RUNS3 = [('A_full_prior', 'A  MW priors', SERIES[0]), ('B_full_noprior', 'B  plain VAE', SERIES[1]),
+         ('D_shuffled', 'D  rows shuffled', MUTED)]
+def bars(ax, vals, fmt, off):
+    bb = ax.bar([n for _, n, _ in RUNS3], vals, color=[c for _, _, c in RUNS3], width=0.55,
+                edgecolor='#fcfcfb', linewidth=2)
+    for b_, v in zip(bb, vals):
+        ax.text(b_.get_x() + b_.get_width() / 2, v + off, fmt.format(v), ha='center', fontsize=9, color=INK)
+
+# (d) Hawking R2 across runs
+ax = axd['d']
+bars(ax, [res[k]['recon_hawking']['r2'] for k, _, _ in RUNS3], '{:.2f}', 0.02)
+ax.set_ylim(0, 1)
+style(ax, '(d) Hawking-relation fidelity: MW priors vs plain VAE vs shuffled', '', 'R²  (log T_H vs log M)'); ax.grid(False, axis='x')
+
+# (e) Einstein residual across runs
+ax = axd['e']
+bars(ax, [100 * res[k]['recon_einstein_rel'] for k, _, _ in RUNS3], '{:.1f}%', 1.2)
+ax.set_ylim(0, 70)
+style(ax, '(e) Einstein residual: joint rows vs shuffled rows', '', 'relative residual (%)'); ax.grid(False, axis='x')
+
+fig.savefig(os.path.join(RES, 'fig_v5.png'), dpi=160, bbox_inches='tight', facecolor=fig.get_facecolor())
+fig.savefig(os.path.join(PAPER, 'fig_v5.pdf'), bbox_inches='tight', facecolor=fig.get_facecolor())
+json.dump(fig_nums, open(os.path.join(RES, 'figure_numbers.json'), 'w'), indent=2)
+print('saved figures')
+
