@@ -20,7 +20,7 @@ MW*:        physics -> Bayesian priors -> learned manifold (laptop CPU)  -> one 
 
 **No GPU needed, ever:** training and reading run on a laptop CPU (`MW_DEVICE=cpu`); the same core powers full-fidelity
 design in the [Multiphysics Solver](../MW_MULTIPHYSICS_SOLVER_CAD) (2,000 rotor designs in 3 s, within 0.7 % of the solver).
-Book: [*MW\*: A New Mathematical Solver*](../MW_Solver_Edition4.pdf).
+Book: [*MW\*: A New Mathematical Solver*](../MW_Solver_Edition5.pdf).
 
 Theory: *Formal Theory of the Modak–Walawalkar Framework as Geometric Intelligence*,
 [DOI 10.5281/zenodo.19304813](https://doi.org/10.5281/zenodo.19304813), and the books in the [repository root](../README.md).

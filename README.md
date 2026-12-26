@@ -2,7 +2,7 @@
 
 ## 📘 Books
 
-- [*MW\*: A New Mathematical Solver*](MW_Solver_Edition4.pdf): MW\* when the law is already known: batteries, radio, quantum systems and quantum gravity, on ordinary CPUs
+- [*MW\*: A New Mathematical Solver*](MW_Solver_Edition5.pdf): one book, Edition 5: GPU cluster or CPU? State-space reduction, multiphysics by adding priors (GR + QM on one manifold), Kerr black holes at up to 10⁹ below the cluster bill, Regime 2 (General Relativity rediscovered from the 1915 sky), batteries, radio, quantum and robotics, on ordinary CPUs
 - [*MW\* Robotics: Distilled Student Policy and Porting to New Robots, Without GPU Clusters*](MW_Robotics.pdf): from an NVIDIA teacher to a 4.7 MB student that runs on a CPU, moved onto new humanoids by calculation
 - [*Developing Intuition*](Developing_Intuition_MW_Book.pdf): the judgment behind MW\*, handed over. Is your problem thin enough for MW\* to win? Which laws become priors, and how hard should each push? How do you tune a model until it earns trust? Plus seven lessons the manifold taught us, and a one-page decision card. Read this before your first project.
 - [*Rediscovering General Relativity*](Rediscovering_General_Relativity_MW_Book.pdf): MW\* finds Einstein's gravity from four numbers measured in 1895. First a whole family of Einstein-like universes, then one survivor, plus a blind battery test that called lithium plating before the envelope was opened. Code: [REDISCOVER_GR_REGIME2](https://github.com/RahulModak74/REDISCOVER_GR_REGIME2)
@@ -15,7 +15,7 @@ Design at the fidelity of the solvers you trust, on a **laptop CPU**: no GPU, no
 design space from full-fidelity open-solver runs with the laws of physics as priors, searches thousands of designs in
 seconds, and re-checks every finalist on the same solver. Wind rotor: **2,000 designs in 3 s, best five within 0.7 % of NREL
 CCBlade**; electro-thermal cell: **0.087 ms per answer vs 1.69 s per PyBaMM solve**; DFT surrogate **0.2 ms vs ~40 s**.
-The method and its numbers: **[*MW\*: A New Mathematical Solver*](MW_Solver_Edition4.pdf)**; the code: the framework and
+The method and its numbers: **[*MW\*: A New Mathematical Solver*](MW_Solver_Edition5.pdf)**; the code: the framework and
 the solver below.
 
 ## 🧠 MW\* Framework: the core library, open

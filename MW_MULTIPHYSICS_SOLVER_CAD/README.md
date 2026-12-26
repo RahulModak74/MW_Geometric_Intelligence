@@ -12,7 +12,7 @@
 > - **Trust you can audit:** MW\* distance on every answer, known-truth gates before use, the solver re-check at the end.
 > - **Integration on top:** open CAD front end (STEP, A3 drawing, interactive 3-D view) and one command from data to design.
 >
-> 📘 The method, with the numbers: **[*MW\*: A New Mathematical Solver* (Edition 4)](../MW_Solver_Edition4.pdf)**.
+> 📘 The method, with the numbers: **[*MW\*: A New Mathematical Solver* (Edition 5)](../MW_Solver_Edition5.pdf)**.
 
 
 **Pick an open CAD for the front end. Pick an open solver to make the data. MW\* learns the whole design space in between,
