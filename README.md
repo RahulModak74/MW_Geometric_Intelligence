@@ -2,10 +2,10 @@
 
 ## 📘 Books
 
-- [*MW\*: A New Mathematical Solver*](MW_Solver_Edition5.pdf): one book, Edition 5: GPU cluster or CPU? State-space reduction, multiphysics by adding priors (GR + QM on one manifold), Kerr black holes at up to 10⁹ below the cluster bill, Regime 2 (General Relativity rediscovered from the 1915 sky), batteries, radio, quantum and robotics, on ordinary CPUs
+- [*MW\*: A New Mathematical Solver*](MW_Solver_Edition5.pdf): one book, Edition 5, engineering first: think manifolds, not PDEs; GPU cluster or CPU? State-space reduction; engineering with an AI agent (clone, point, prompt, validate); multiphysics by adding priors; batteries, radio, quantum and robotics on ordinary CPUs; then the physics frontier: GR + QM on one manifold, Kerr black holes at up to 10⁹ below the cluster bill, General Relativity rediscovered from the 1915 sky
 - [*MW\* Robotics: Distilled Student Policy and Porting to New Robots, Without GPU Clusters*](MW_Robotics.pdf): from an NVIDIA teacher to a 4.7 MB student that runs on a CPU, moved onto new humanoids by calculation
 - [*Developing Intuition*](Developing_Intuition_MW_Book.pdf): the judgment behind MW\*, handed over. Is your problem thin enough for MW\* to win? Which laws become priors, and how hard should each push? How do you tune a model until it earns trust? Plus seven lessons the manifold taught us, and a one-page decision card. Read this before your first project.
-- *Rediscovering General Relativity* is now **Part 5 (Chapters 19–20)** of [*MW\*: A New Mathematical Solver*, Edition 5](MW_Solver_Edition5.pdf): Einstein's gravity found from four numbers measured in 1895, a family of Einstein-like universes, one survivor, and a blind battery test that called lithium plating before the envelope was opened. Code: [REDISCOVER_GR_REGIME2](https://github.com/RahulModak74/REDISCOVER_GR_REGIME2)
+- *Rediscovering General Relativity* is now **Part 6 (Chapters 33–34)** of [*MW\*: A New Mathematical Solver*, Edition 5](MW_Solver_Edition5.pdf): Einstein's gravity found from four numbers measured in 1895, a family of Einstein-like universes, one survivor, and a blind battery test that called lithium plating before the envelope was opened. Code: [REDISCOVER_GR_REGIME2](https://github.com/RahulModak74/REDISCOVER_GR_REGIME2)
 
 *\*MW = Modak–Walawalkar framework (Rahul Modak and Dr Rahul Walawalkar).*
 
